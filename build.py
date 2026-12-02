@@ -54,7 +54,7 @@ def build_jsonld(c):
         "description": person["schema_description"],
         "affiliation": {"@type": "CollegeOrUniversity", "name": person["affiliation"]},
         "knowsAbout": person["knows_about"],
-        "sameAs": [person["github"], person["linkedin"]],
+        "sameAs": [u for u in (person["github"], person["linkedin"], person.get("scholar")) if u],
     })
 
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2, ensure_ascii=False)

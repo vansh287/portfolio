@@ -68,6 +68,9 @@
   <div class="sep"></div>
   <a class="out" href="{{ person.github|e }}" rel="me noopener"><i>&nearr;</i>GitHub</a>
   <a class="out" href="{{ person.linkedin|e }}" rel="me noopener"><i>&nearr;</i>LinkedIn</a>
+{%- if person.scholar %}
+  <a class="out" href="{{ person.scholar|e }}" rel="me noopener"><i>&nearr;</i>Google Scholar</a>
+{%- endif %}
 </nav>
 
 <main>
