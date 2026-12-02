@@ -37,25 +37,21 @@
     "photo_caption_left": "Vansh Pandit",
     "photo_caption_right": "Thiruvananthapuram, 2026",
     "photo_offset": 0.025,
-    "photo_zoom": 1.095
+    "photo_zoom": 1.095,
+    "cv_label": "CV on request",
+    "cv_href": "mailto:vansh23@iisertvm.ac.in?subject=CV%20request"
   },
   "intro": {
     "paragraphs_html": [
-      "I am a fourth-year BS-MS student in applied mathematics at <b>IISER Thiruvananthapuram</b>, and computer vision is the thing I keep coming back to. Most of my work so far has been on medical images: finding what matters in a scan, turning it into numbers that hold up, predicting something a clinician actually needs to know. But the questions that keep me there are not really about medicine.",
-      "What I care about is <b>generalisation</b>. A model that scores well on the data it was trained on can fall apart on data it has never seen, and I would rather have a small model whose reasoning I can follow than a large one I have to take on trust. That problem turns up everywhere: different hospitals and scanners, streets in weather nobody photographed, terrain a simulator invented. It is how I have ended up chasing it through PET/CT, ultrasound, driving scenes and a drone."
+      "I am a fourth-year BS-MS student in applied mathematics at <b>IISER Thiruvananthapuram</b>, and computer vision is the thing I keep coming back to. Most of my work so far has been on medical images: finding what matters in a scan, turning it into numbers that hold up, predicting something a clinician actually needs to know. But the questions that keep me there are not really about medicine."
     ],
-    "now_label": "Right now:",
+    "now_label": "Now",
     "now_html": "building the B-mode radiomics pipeline for QuantUS at TU Dresden, and looking for a master's thesis for next year. Medical imaging is the likeliest home for it, but I would happily be talked into another corner of vision.",
     "buttons": [
       {
         "label": "Read my paper",
         "href": "#publication",
         "primary": true
-      },
-      {
-        "label": "Get in touch",
-        "href": "#contact",
-        "primary": false
       }
     ]
   },
@@ -79,6 +75,9 @@
   ],
   "interests": {
     "heading": "Research interests",
+    "paragraphs_html": [
+      "What I care about is <b>generalisation</b>. A model that scores well on the data it was trained on can fall apart on data it has never seen, and I would rather have a small model whose reasoning I can follow than a large one I have to take on trust. That problem turns up everywhere: different hospitals and scanners, streets in weather nobody photographed, terrain a simulator invented. It is how I have ended up chasing it through PET/CT, ultrasound, driving scenes and a drone."
+    ],
     "lead_html": "I want vision systems that earn trust: robust before they are clever, interpretable before they are state of the art. Whether a model points at the right thing matters to me more than where it lands on a leaderboard. Medicine is where that bar is hardest to clear, which is why most of my work lives there, but the same question follows me anywhere a model has to cope with data nobody showed it.",
     "tags": [
       "Segmentation",
@@ -182,7 +181,8 @@
         "zoom": "",
         "zoom_label": ""
       }
-    ]
+    ],
+    "bibtex": "@inproceedings{pandit2026geometry,\n  title     = {Geometry Meets Metabolism: Interpretable Segmentation, Staging, and Prognosis in Head and Neck PET/CT},\n  author    = {Pandit, Vansh and Shah, Ovais Iqbal and Jakhetiya, Vinit and Subudhi, Badri Narayan},\n  booktitle = {Head and Neck Tumor Segmentation and Outcome Prediction (HECKTOR), MICCAI},\n  year      = {2026},\n  url       = {https://github.com/vansh287/HECKTOR2026-VisionII/blob/main/paper/HECKTOR_16.pdf}\n}"
   },
   "research": {
     "heading": "Research",
@@ -198,7 +198,8 @@
         "meta": [
           "QuantUS · TU Dresden",
           "Jan 2026 →"
-        ]
+        ],
+        "teaser": "quantus"
       },
       {
         "title": "One pipeline, three clinical questions",
@@ -212,7 +213,8 @@
           "IIT Jammu",
           "MICCAI 2026 HECKTOR",
           "Jun – Aug 2026"
-        ]
+        ],
+        "teaser": "petct"
       },
       {
         "title": "Segmenting things no dataset warned you about",
@@ -225,7 +227,8 @@
         "meta": [
           "IISER Thiruvananthapuram",
           "Aug – Dec 2025"
-        ]
+        ],
+        "teaser": "road"
       },
       {
         "title": "Rebuilding machine learning before trusting it",
@@ -237,7 +240,8 @@
         "meta": [
           "IIT Madras",
           "May – Jul 2025"
-        ]
+        ],
+        "teaser": "fit"
       }
     ]
   },
@@ -327,7 +331,8 @@
         "meta": [
           "Side project",
           "Deep reinforcement learning"
-        ]
+        ],
+        "teaser": "drone"
       }
     ]
   },
@@ -453,6 +458,32 @@
     },
     {
       "num": "09",
+      "label": "Contact",
+      "href": "#contact"
+    }
+  ],
+  "topnav": [
+    {
+      "label": "Interests",
+      "href": "#interests"
+    },
+    {
+      "label": "Publication",
+      "href": "#publication"
+    },
+    {
+      "label": "Research",
+      "href": "#research"
+    },
+    {
+      "label": "Places",
+      "href": "#places"
+    },
+    {
+      "label": "Education",
+      "href": "#education"
+    },
+    {
       "label": "Contact",
       "href": "#contact"
     }

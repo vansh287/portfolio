@@ -261,15 +261,18 @@ const HTML_HINT = 'HTML allowed: <b>bold</b>, <i>italic</i>, <a class="inline" h
 const PAGES = {
   basics: () => page('Basics', 'Your name, the line under it, and how the page describes itself to search engines and link previews.',
     text('Name', C.person, 'name'),
-    text('Kicker line', C.person, 'kicker', {hint:'above your name'}),
+    text('Kicker line', C.person, 'kicker', {hint:'not shown on the page since the December 2026 redesign'}),
     text('Role line', C.person, 'role', {hint:'the italic line'}),
     area('Page title', C.meta, 'title'),
     area('Search description', C.meta, 'description'),
     area('Link-preview description', C.meta, 'og_description'),
-    text('Last updated', C.meta, 'last_updated'),
+    text('Last updated', C.meta, 'last_updated', {hint:'filled in automatically from the build date'}),
     text('Email', C.person, 'email'),
     text('GitHub URL', C.person, 'github'),
-    text('LinkedIn URL', C.person, 'linkedin')
+    text('LinkedIn URL', C.person, 'linkedin'),
+    text('Google Scholar URL', C.person, 'scholar'),
+    text('CV link label', C.person, 'cv_label', {hint:'e.g. CV on request, or CV (PDF)'}),
+    text('CV link', C.person, 'cv_href', {hint:'a mailto: link, or a PDF path such as cv.pdf; blank hides it'})
   ),
 
   photo: () => {
@@ -389,6 +392,7 @@ const PAGES = {
 
   interests: () => page('Research interests', 'The short statement and the tag row beneath it.',
     text('Heading', C.interests, 'heading'),
+    lines('Opening paragraphs', C.interests.paragraphs_html || (C.interests.paragraphs_html = []), C.interests, 'paragraphs_html', {multiline:true, hint:HTML_HINT}),
     area('Statement', C.interests, 'lead_html', {tall:true, hint:HTML_HINT}),
     lines('Tags', C.interests.tags, C.interests, 'tags')
   ),
@@ -423,8 +427,9 @@ const PAGES = {
       lines('Paragraphs', it.paragraphs_html, it, 'paragraphs_html', {multiline:true, hint:HTML_HINT}),
       check('Ongoing', it, 'ongoing'),
       text('Ongoing label', it, 'ongoing_label', {hint:'defaults to “Ongoing”'}),
-      lines('Side notes', it.meta, it, 'meta', {hint:'institution, dates — one per line'})
-    ], {title:'', paragraphs_html:[''], ongoing:false, ongoing_label:'', meta:['','']})
+      lines('Side notes', it.meta, it, 'meta', {hint:'institution, dates — one per line'}),
+      text('Animation', it, 'teaser', {hint:'quantus, petct, road, fit or drone; blank for none'})
+    ], {title:'', paragraphs_html:[''], ongoing:false, ongoing_label:'', meta:['',''], teaser:''})
   ),
 
   other: () => page('Other work', 'Side projects and anything that is not core research.',
@@ -433,8 +438,9 @@ const PAGES = {
       text('Title', it, 'title'),
       lines('Paragraphs', it.paragraphs_html, it, 'paragraphs_html', {multiline:true, hint:HTML_HINT}),
       check('Ongoing', it, 'ongoing'),
-      lines('Side notes', it.meta, it, 'meta')
-    ], {title:'', paragraphs_html:[''], ongoing:false, ongoing_label:'', meta:['']})
+      lines('Side notes', it.meta, it, 'meta'),
+      text('Animation', it, 'teaser', {hint:'quantus, petct, road, fit or drone; blank for none'})
+    ], {title:'', paragraphs_html:[''], ongoing:false, ongoing_label:'', meta:[''], teaser:''})
   ),
 
   places: () => page("Where I've worked", 'The globe. Latitude and longitude place each marker and decide where the globe turns when that button is pressed. The x/y numbers only position the flat map that is shown when a browser cannot do WebGL.',
@@ -481,7 +487,7 @@ const PAGES = {
   ),
 
   contact: () => page('Contact', 'The dark block at the bottom of the page.',
-    text('Kicker', C.contact, 'kicker'),
+    text('Kicker', C.contact, 'kicker', {hint:'not shown on the page since the December 2026 redesign'}),
     area('Heading', C.contact, 'title'),
     area('Text', C.contact, 'text_html', {hint:HTML_HINT}),
     el('div', {class:'field'}, el('label', {}, 'Links')),
@@ -490,7 +496,7 @@ const PAGES = {
     ], {label:'', href:'', me:false})
   ),
 
-  menu: () => page('Menu', 'The list behind the three-line button. The numbers here also set the numbers shown beside each section heading, so they can never drift apart.',
+  menu: () => page('Menu', 'The list behind the three-line button on phones. The desktop bar uses its own shorter list (topnav in content.json).',
     cards(C.menu, 'Item', (m) => [
       text('Number', m, 'num'), text('Label', m, 'label'), text('Anchor', m, 'href', {hint:'e.g. #research'})
     ], {num:'', label:'', href:'#'})

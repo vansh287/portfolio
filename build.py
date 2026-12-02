@@ -8,6 +8,7 @@ through untouched from site/partials/.
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
@@ -73,12 +74,16 @@ def render(content=None):
     tpl = env.get_template("template.html.j2")
 
     # section numbers come from the menu, so they can never drift out of step
-    by_href = {m["href"]: m["num"] for m in c.get("menu", [])}
+    by_href = {m["href"]: m.get("num", "") for m in c.get("menu", [])}
+
+    # the footer date follows the build, so it can never go stale
+    c = dict(c, meta=dict(c["meta"], last_updated=date.today().strftime("%B %Y")))
 
     html = tpl.render(
         css=(PARTIALS / "style.css").read_text(encoding="utf-8"),
         app_js=(PARTIALS / "app.js").read_text(encoding="utf-8"),
         globe_js=(PARTIALS / "globe.js").read_text(encoding="utf-8"),
+        teasers_js=(PARTIALS / "teasers.js").read_text(encoding="utf-8"),
         head_js=(PARTIALS / "head.js").read_text(encoding="utf-8"),
         jsonld=build_jsonld(c),
         num=lambda href: by_href.get(href, ""),

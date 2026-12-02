@@ -120,12 +120,14 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
   --card:#ffffff;
   --ink:#1c1b17;
   --ink2:#56534a;
-  --faint:#8d8a80;
+  --faint:#6f6c63;
   --rule:#e3dfd5;
   --accent:#1d4f91;
   --accent-2:#163d70;
   --accent-tint:#eaf0f7;
   --on-accent:#ffffff;
+  --warn:#b5541c;          /* the "unknown object" in the road teaser */
+  --lock:#a9d1ff;          /* the detector box on the portrait, same in both themes */
 
   --band:#15161a;          /* contact + footer band */
   --band-ink:#ffffff;
@@ -141,7 +143,11 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
   --sans:Switzer,'Helvetica Neue',Arial,sans-serif;
 
   --pad:clamp(20px,4.5vw,56px);
-  --maxw:1080px;
+  --maxw:1240px;
+  --rail:clamp(170px,17vw,230px);
+  --gut:clamp(32px,4.4vw,64px);
+  --bar:64px;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
 
 /* ---------- dark tokens, shared by the toggle and the system default ---------- */
@@ -152,17 +158,18 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
   --card:#191b21;
   --ink:#e9e7e1;
   --ink2:#a8a59d;
-  --faint:#77746d;
+  --faint:#8a877f;
   --rule:#2a2d35;
   --accent:#85acdf;
   --accent-2:#a6c6ef;
   --accent-tint:#1a2432;
   --on-accent:#10131a;
+  --warn:#e39a5b;
 
   --band:#1d2027;
   --band-ink:#f3f1eb;
   --band-ink2:#a8a59d;
-  --band-faint:#77746d;
+  --band-faint:#8a877f;
   --band-rule:#2d313a;
   --band-link:#9dc0ee;
 
@@ -177,17 +184,18 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
     --card:#191b21;
     --ink:#e9e7e1;
     --ink2:#a8a59d;
-    --faint:#77746d;
+    --faint:#8a877f;
     --rule:#2a2d35;
     --accent:#85acdf;
     --accent-2:#a6c6ef;
     --accent-tint:#1a2432;
     --on-accent:#10131a;
+    --warn:#e39a5b;
 
     --band:#1d2027;
     --band-ink:#f3f1eb;
     --band-ink2:#a8a59d;
-    --band-faint:#77746d;
+    --band-faint:#8a877f;
     --band-rule:#2d313a;
     --band-link:#9dc0ee;
 
@@ -197,7 +205,8 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;
+  scrollbar-color:color-mix(in srgb,var(--ink) 24%,transparent) var(--paper)}
 body{
   background:var(--paper);color:var(--ink);
   font-family:var(--sans);font-size:1rem;line-height:1.7;font-weight:400;
@@ -222,17 +231,14 @@ html.theming *{
              border-color .38s ease, fill .38s ease, stroke .38s ease !important;
 }
 
-/* Blocks lift into place as they enter the viewport.
-   Driven entirely by the native scroll timeline: no JavaScript, and in any
-   browser without support the rule never applies, so content is always visible. */
 @media (prefers-reduced-motion: no-preference){
 
   /* The intro settles in on load. It is above the fold, so this always
      completes; it is the one place a fade is safe. */
-  .introgrid > *{animation:intro-in .7s cubic-bezier(.22,.7,.3,1) both}
-  .introgrid > *:nth-child(2){animation-delay:.09s}
+  .introgrid > *{animation:intro-in .8s var(--ease) both}
+  .introgrid > *:nth-child(2){animation-delay:.1s}
   @keyframes intro-in{
-    from{opacity:0;transform:translateY(12px)}
+    from{opacity:0;transform:translateY(14px)}
     to{opacity:1;transform:none}
   }
 
@@ -246,7 +252,7 @@ html.theming *{
       animation-range:entry 0% entry 44%;
     }
     @keyframes lift{
-      from{transform:translateY(18px)}
+      from{transform:translateY(22px)}
       to{transform:none}
     }
   }
@@ -257,19 +263,16 @@ a{color:var(--accent);text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+section[id]{scroll-margin-top:20px}
 
 .skip{
   position:absolute;left:-9999px;top:0;z-index:200;
   background:var(--ink);color:var(--paper);padding:11px 18px;font-size:.9rem;font-weight:600;
 }
 .skip:focus{left:12px;top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- small shared pieces ---------- */
-.kicker{
-  font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--faint);
-}
-.lede{font-size:1.1rem;line-height:1.62;color:var(--ink2)}
 p + p{margin-top:13px}
 .prose{max-width:64ch;color:var(--ink2)}
 .prose b,.prose strong{font-weight:600;color:var(--ink)}
@@ -278,7 +281,7 @@ p + p{margin-top:13px}
   background-image:linear-gradient(var(--accent),var(--accent));
   background-size:0% 1px;background-position:0 100%;background-repeat:no-repeat;
   border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
-  transition:background-size .3s cubic-bezier(.22,.7,.3,1);
+  transition:background-size .3s var(--ease);
 }
 .inline:hover{background-size:100% 1px}
 
@@ -286,21 +289,30 @@ p + p{margin-top:13px}
   display:inline-flex;align-items:center;gap:8px;
   font-family:var(--sans);font-size:.86rem;font-weight:600;
   padding:11px 20px;border:1px solid var(--ink);color:var(--ink);background:none;
-  transition:background .16s,color .16s;cursor:pointer;
+  transition:background .18s,color .18s,transform .25s var(--ease),box-shadow .25s,border-color .18s;cursor:pointer;
 }
-.btn{transition:background .18s,color .18s,transform .18s,box-shadow .18s,border-color .18s}
 .btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px);box-shadow:var(--shadow)}
 .btn:active{transform:translateY(0)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.done,.btn.done:hover{background:var(--accent-tint);border-color:var(--accent);color:var(--accent);transform:none;box-shadow:none}
 
 /* ===========================================================
-   MENU: three-line button, top right
+   TOP BAR
+   Phone and tablet: two square buttons top right, as before.
+   Desktop: a full bar with the section links and a sliding marker.
    =========================================================== */
-.chrome{
-  position:fixed;top:clamp(14px,2.4vw,26px);right:clamp(14px,2.4vw,26px);z-index:120;
-  display:flex;gap:8px;
+.top{position:fixed;top:0;left:0;right:0;z-index:120;pointer-events:none}
+.progress{position:absolute;left:0;right:0;top:0;height:2px;overflow:hidden}
+#progress{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+.topin{
+  max-width:var(--maxw);margin:0 auto;
+  padding:clamp(14px,2.4vw,26px) clamp(14px,2.4vw,26px) 0;
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;
 }
+.brand,.topnav{display:none}
+.tools{display:flex;gap:8px;pointer-events:auto}
+
 #menubtn,#themebtn{
   width:48px;height:48px;flex:none;
   display:flex;align-items:center;justify-content:center;
@@ -341,117 +353,236 @@ p + p{margin-top:13px}
 }
 #menu.open{opacity:1;visibility:visible;transform:none}
 #menu a{
-  display:flex;align-items:baseline;gap:12px;
+  display:flex;align-items:baseline;gap:8px;
   padding:9px 14px;color:var(--ink);font-size:.98rem;font-weight:500;
-  border-radius:2px;transition:background .15s,color .15s;
+  border-radius:2px;transition:background .16s,color .16s,padding-left .16s;
 }
-#menu a{transition:background .16s,color .16s,padding-left .16s}
 #menu a:hover{background:var(--paper2);color:var(--accent);padding-left:19px}
-#menu a i{
-  font-style:normal;font-size:.7rem;font-weight:600;letter-spacing:.1em;
-  color:var(--faint);min-width:20px;
-}
+#menu a i{font-style:normal;color:var(--faint);font-size:.85rem}
 #menu .sep{height:1px;background:var(--rule);margin:10px 14px}
 #menu .out{color:var(--accent)}
 #menu a.here{background:var(--accent-tint);color:var(--accent)}
-#menu a.here i{color:var(--accent)}
+
+@media (min-width:1000px){
+  section[id]{scroll-margin-top:calc(var(--bar) + 20px)}
+  .top{
+    pointer-events:auto;background:var(--paper);
+    border-bottom:1px solid transparent;transition:border-color .3s;
+  }
+  .top.scrolled{border-bottom-color:var(--rule)}
+  .topin{height:var(--bar);padding:0 var(--pad);justify-content:flex-start;gap:0}
+  .brand{
+    display:block;font-family:var(--serif);font-weight:700;font-size:1.12rem;letter-spacing:-.01em;
+    color:var(--ink);opacity:0;transform:translateY(6px);pointer-events:none;
+    transition:opacity .35s var(--ease),transform .45s var(--ease);
+  }
+  .top.past .brand{opacity:1;transform:none;pointer-events:auto}
+  .topnav{display:flex;position:relative;margin-left:auto;margin-right:14px}
+  .topnav a{
+    padding:8px 13px;font-size:.9rem;font-weight:500;color:var(--ink2);
+    transition:color .2s;
+  }
+  .topnav a:hover,.topnav a.here{color:var(--ink)}
+  .topnav .ink{
+    position:absolute;left:0;bottom:1px;height:2px;width:var(--w,0);background:var(--accent);
+    transform:translateX(var(--x,0));opacity:0;
+    transition:transform .5s var(--ease),width .5s var(--ease),opacity .25s;
+  }
+  .topnav.on .ink{opacity:1}
+  #menubtn{display:none}
+  #themebtn{width:40px;height:40px}
+  #themebtn:hover{box-shadow:none}
+  #menu,#scrim{display:none}
+}
 
 /* ===========================================================
    INTRO
    =========================================================== */
-#intro{padding-top:clamp(62px,11vh,104px);padding-bottom:clamp(30px,4.5vw,52px)}
+#intro{padding-top:clamp(62px,11vh,104px);padding-bottom:clamp(30px,4.5vw,48px)}
 .introgrid{
-  display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.78fr);
-  gap:clamp(28px,5vw,62px);align-items:start;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,380px);
+  gap:clamp(28px,6vw,96px);align-items:center;
 }
 h1{
   font-family:var(--serif);font-weight:700;
-  font-size:clamp(2.1rem,4.4vw,3.15rem);line-height:1.08;letter-spacing:-.02em;
-  margin:14px 0 10px;
+  font-size:clamp(2.2rem,4.7vw,4.3rem);line-height:1.02;letter-spacing:-.03em;
+  margin:0 0 12px;text-wrap:balance;
 }
 .role{
   font-family:var(--serif);font-style:italic;font-weight:400;
-  font-size:clamp(1.1rem,2.1vw,1.34rem);color:var(--ink2);margin-bottom:24px;
+  font-size:clamp(1.12rem,1.9vw,1.5rem);color:var(--ink2);margin-bottom:26px;
 }
-.introgrid .prose{max-width:56ch}
-.here{
-  margin-top:22px;padding:14px 18px;background:var(--paper2);
-  border-left:2px solid var(--accent);font-size:.95rem;color:var(--ink2);
+.introtext .prose{max-width:58ch}
+.nowline{
+  display:flex;align-items:baseline;gap:10px;
+  margin-top:22px;max-width:62ch;padding:12px 16px;
+  background:var(--paper2);border:1px solid var(--rule);
+  font-size:.94rem;color:var(--ink2);line-height:1.6;
 }
-.here b{color:var(--ink);font-weight:600}
-.introlinks{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
+.nowline b{color:var(--ink);font-weight:600}
+.nowline > span:last-child{flex:1 1 0;min-width:0}
+.pulse{
+  width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
+  align-self:flex-start;margin-top:.55em;
+}
+.introlinks{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:28px}
+.iconlinks{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px}
+.iconlinks a{
+  display:inline-flex;align-items:center;gap:7px;padding:4px 0;
+  font-size:.9rem;font-weight:500;color:var(--ink2);
+  background-image:linear-gradient(currentColor,currentColor);
+  background-size:0 1px;background-position:0 100%;background-repeat:no-repeat;
+  transition:color .2s,background-size .35s var(--ease);
+}
+.iconlinks a:hover{color:var(--accent);background-size:100% 1px}
+.iconlinks svg{width:15px;height:15px;fill:currentColor;flex:none}
 
-.portrait{position:relative}
-.portrait img{width:100%;height:auto;background:#101116;box-shadow:var(--shadow)}
+.portrait{justify-self:end;width:100%;max-width:380px}
+.frame{position:relative;overflow:hidden;background:#101116;box-shadow:var(--shadow)}
+.frame img{width:100%;height:auto}
 .portrait figcaption{
   margin-top:10px;font-size:.76rem;color:var(--faint);
   display:flex;justify-content:space-between;gap:12px;
 }
-.updates{margin-top:30px;border-top:1px solid var(--ink);padding-top:14px}
-.updates h2{
-  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.18em;
-  text-transform:uppercase;color:var(--faint);margin-bottom:14px;
+
+/* the detector: thin box, heavier corners, a label that slides out */
+.detect{position:absolute;left:34%;top:44%;width:27%;height:28%;pointer-events:none}
+.detect::before{content:'';position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--lock) 50%,transparent)}
+.detect i{position:absolute;width:24%;height:24%;border:0 solid var(--lock)}
+.detect i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px}
+.detect i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
+.detect i:nth-child(3){left:0;bottom:0;border-width:0 0 2px 2px}
+.detect i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
+.detect .tag{
+  position:absolute;left:0;bottom:calc(100% + 4px);
+  font:600 .66rem/1 var(--sans);letter-spacing:.03em;white-space:nowrap;
+  background:var(--lock);color:#0b1a2e;padding:4px 6px;
 }
-.updates ul{list-style:none}
-.updates li{padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid var(--rule);transition:transform .22s}
-.updates li:hover{transform:translateX(3px)}
-.updates li:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
-.updates .d{
-  display:block;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--accent);margin-bottom:3px;
+.detect .tag b{font-weight:600;opacity:.62;font-variant-numeric:tabular-nums;margin-left:2px}
+.scan{
+  position:absolute;left:0;right:0;top:0;height:34%;pointer-events:none;opacity:0;
+  transform:translateY(-100%);
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--lock) 20%,transparent) 78%,color-mix(in srgb,var(--lock) 80%,transparent));
 }
-.updates p{font-size:.9rem;line-height:1.55;color:var(--ink2)}
+@media (prefers-reduced-motion:no-preference){
+  .pulse{animation:pulse 2.6s ease-out infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent)}
+    70%,100%{box-shadow:0 0 0 8px transparent}
+  }
+  .portrait.run .scan{animation:scan 1.1s cubic-bezier(.45,0,.2,1) .4s both}
+  .portrait.run .detect{animation:lock 1.15s var(--ease) 1.05s both}
+  .portrait.run .detect .tag{animation:tagin .5s var(--ease) 1.95s both}
+  @keyframes scan{
+    0%{transform:translateY(-100%);opacity:1}
+    82%{opacity:1}
+    100%{transform:translateY(300%);opacity:0}
+  }
+  @keyframes lock{
+    0%{left:5%;top:5%;width:90%;height:90%;opacity:0}
+    18%{opacity:1}
+    100%{left:34%;top:44%;width:27%;height:28%;opacity:1}
+  }
+  @keyframes tagin{
+    from{clip-path:inset(0 100% 0 0)}
+    to{clip-path:inset(0 0 0 0)}
+  }
+}
 
 @media(max-width:820px){
   .introgrid{grid-template-columns:1fr;gap:26px}
-  .side{display:contents}
-  .portrait{order:-1;max-width:230px}
+  .portrait{order:-1;max-width:230px;justify-self:start}
   .portrait figcaption{display:none}
-  .updates{margin-top:6px}
+}
+@media (min-width:1000px){
+  #intro{padding-top:calc(var(--bar) + clamp(36px,7vh,84px));padding-bottom:clamp(36px,5vw,64px)}
 }
 
 /* ===========================================================
-   SECTIONS
+   SECTIONS: a heading rail on the left from 1000px up
    =========================================================== */
-section.s{padding-top:clamp(56px,8vh,88px)}
-.shead{
-  display:flex;align-items:baseline;gap:16px;
-  border-top:1px solid var(--ink);padding-top:14px;margin-bottom:clamp(24px,3.4vw,36px);
+section.s{padding-top:clamp(56px,8vh,92px)}
+section.s::before,.news::before{
+  content:'';display:block;height:1px;background:var(--ink);margin-bottom:14px;grid-column:1/-1;
 }
-.shead .n{font-size:.72rem;font-weight:600;letter-spacing:.14em;color:var(--accent);padding-top:5px}
-.shead h2{
+.rail h2{
   font-family:var(--serif);font-weight:600;
   font-size:clamp(1.5rem,2.8vw,2.05rem);line-height:1.14;letter-spacing:-.015em;
+  margin-bottom:clamp(22px,3.4vw,34px);text-wrap:balance;
+}
+@media (min-width:1000px){
+  section.s,.news{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);column-gap:var(--gut)}
+  .rail h2{position:sticky;top:calc(var(--bar) + 24px);font-size:1.72rem;margin-bottom:0}
+  section.s::before{margin-bottom:22px}
+}
+
+/* ---------- recent ---------- */
+.news{padding-top:clamp(28px,4vw,44px)}
+.news::before{background:var(--rule)}
+.news .rail h2{
+  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:6px;line-height:1.6;
+}
+.newslist{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));column-gap:24px}
+.newslist li{padding:12px 0;border-bottom:1px solid var(--rule)}
+.newslist li:last-child{border-bottom:0}
+.newslist .d{
+  display:block;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:3px;font-variant-numeric:tabular-nums;
+}
+.newslist p{font-size:.9rem;line-height:1.55;color:var(--ink2)}
+@media (min-width:1000px){
+  .news .rail h2{position:static}
+  .newslist li{padding:0 0 4px;border-bottom:0;border-left:1px solid var(--rule);padding-left:16px}
 }
 
 /* interests */
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .tags span{
   font-size:.85rem;color:var(--ink2);background:var(--paper2);
   border:1px solid var(--rule);padding:6px 13px;
-  transition:color .2s,border-color .2s,transform .2s,background .2s;cursor:default;
+  transition:color .2s,border-color .2s,transform .25s var(--ease),background .2s;cursor:default;
 }
 .tags span:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px);background:var(--accent-tint)}
 
 /* ---------- publication ---------- */
 .paper{
   border:1px solid var(--rule);background:var(--card);box-shadow:var(--shadow);
-  padding:clamp(22px,3.4vw,34px);
+  padding:clamp(22px,3.4vw,38px);
 }
-.paper .venue{font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.paper .venue{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;
+  font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+}
 .paper h3{
-  font-family:var(--serif);font-weight:600;font-size:clamp(1.22rem,2.4vw,1.68rem);
-  line-height:1.22;letter-spacing:-.012em;margin-bottom:9px;
+  font-family:var(--serif);font-weight:600;font-size:clamp(1.22rem,2.3vw,1.75rem);
+  line-height:1.2;letter-spacing:-.014em;margin-bottom:9px;text-wrap:balance;
 }
-.paper .authors{font-size:.92rem;color:var(--ink2);margin-bottom:18px}
+.paper .authors{font-size:.92rem;color:var(--ink2);margin-bottom:20px}
 .paper .authors em{font-style:normal;font-weight:600;color:var(--ink)}
 .badge{
-  display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.06em;
-  background:var(--accent-tint);color:var(--accent);padding:4px 11px;margin-bottom:16px;
+  display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:none;
+  background:var(--accent-tint);color:var(--accent);padding:4px 10px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
 }
-.paperlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.paperbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,21vw,240px);gap:clamp(20px,3.4vw,46px)}
+.paperlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.paperbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,19vw,236px);gap:clamp(20px,3.4vw,46px)}
 @media(max-width:820px){.paperbody{grid-template-columns:1fr}}
+
+/* the long write-up folds away; without JavaScript it simply stays open */
+.more{display:grid;grid-template-rows:1fr}
+.more > div{overflow:hidden;min-height:0}
+.more > div > p:first-child{margin-top:13px}
+.morebtn{display:none}
+.js .more{grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.js .more.open{grid-template-rows:1fr}
+.js .morebtn{
+  display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:3px 0;
+  font:600 .86rem/1.4 var(--sans);color:var(--accent);background:none;border:0;cursor:pointer;
+}
+.morebtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}
+.morebtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.morebtn:hover span{text-decoration:underline;text-underline-offset:3px}
+
 .glance{border-top:1px solid var(--ink);padding-top:13px;align-self:start}
 .glance h4{
   font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
@@ -466,55 +597,55 @@ section.s{padding-top:clamp(56px,8vh,88px)}
 .glance dd{color:var(--ink2)}
 .glance dd b{color:var(--ink);font-weight:600}
 
-figure.plate{margin-top:28px}
+figure.plate{margin-top:30px}
 figure.plate img{width:100%;height:auto;border:1px solid var(--rule);background:#fff}
-.zoom{display:block;position:relative}
+.zoom{display:block;position:relative;overflow:hidden}
+.zoom img{transition:transform .6s var(--ease),border-color .2s}
+.zoom:hover img{transform:scale(1.015);border-color:var(--accent)}
 .zoom .zoomtag{
   position:absolute;right:10px;bottom:10px;
   font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   background:var(--ink);color:var(--paper);padding:5px 10px;
-  opacity:0;transition:opacity .18s;pointer-events:none;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .3s var(--ease);pointer-events:none;
 }
-.zoom:hover .zoomtag,.zoom:focus-visible .zoomtag{opacity:.92}
-.zoom:hover img{border-color:var(--accent)}
+.zoom:hover .zoomtag,.zoom:focus-visible .zoomtag{opacity:.92;transform:none}
 figure.plate figcaption{
   margin-top:10px;font-size:.85rem;line-height:1.55;color:var(--ink2);max-width:76ch;
 }
 figure.plate figcaption b{color:var(--ink);font-weight:600}
 
-/* ---------- work list ---------- */
+/* ---------- work list: a drawn animation beside each project ---------- */
 .item{
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,17vw,210px);
-  gap:clamp(14px,2.6vw,34px);
-  border-bottom:1px solid var(--rule);padding:24px 0;
-  position:relative;transition:background .25s;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+  border-bottom:1px solid var(--rule);padding:28px 0;position:relative;
 }
-.item:first-of-type{border-top:1px solid var(--rule)}
-/* a quiet lift on hover: tint bleeds past the text column, accent bar on the left */
+.sbody > .item:first-child{border-top:1px solid var(--rule)}
 .item::before{
-  content:'';position:absolute;top:0;bottom:0;left:calc(var(--pad) * -0.5);right:calc(var(--pad) * -0.5);
-  background:var(--paper2);opacity:0;transition:opacity .25s;z-index:-1;
+  content:'';position:absolute;top:0;bottom:0;left:calc(var(--pad) * -0.4);right:calc(var(--pad) * -0.4);
+  background:var(--paper2);opacity:0;transition:opacity .3s;z-index:-1;
 }
-.item::after{
-  content:'';position:absolute;left:calc(var(--pad) * -0.5);top:0;bottom:0;width:2px;
-  background:var(--accent);transform:scaleY(0);transform-origin:top;
-  transition:transform .3s cubic-bezier(.22,.7,.3,1);
+.item:hover::before{opacity:.6}
+.teaser{
+  position:relative;aspect-ratio:16/9;overflow:hidden;
+  background:var(--paper2);border:1px solid var(--rule);
+  transition:border-color .3s,transform .45s var(--ease),box-shadow .45s var(--ease);
 }
-.item:hover::before{opacity:.55}
-.item:hover::after{transform:scaleY(1)}
+.teaser canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.item:hover .teaser{border-color:color-mix(in srgb,var(--accent) 55%,var(--rule));transform:translateY(-3px);box-shadow:var(--shadow)}
 .item h3{
-  font-family:var(--serif);font-weight:600;font-size:1.22rem;line-height:1.28;margin-bottom:7px;
-  transition:color .22s;
+  font-family:var(--serif);font-weight:600;font-size:1.26rem;line-height:1.28;margin-bottom:8px;
+  transition:color .22s;text-wrap:balance;
 }
 .item:hover h3{color:var(--accent)}
 .item .meta{
+  display:flex;flex-wrap:wrap;gap:3px 14px;margin-bottom:6px;
   font-size:.76rem;font-weight:500;color:var(--faint);
-  display:flex;flex-direction:column;gap:5px;text-align:right;padding-top:4px;
 }
-.item .meta .now{color:var(--accent);font-weight:600}
-@media(max-width:720px){
-  .item{grid-template-columns:1fr;gap:8px}
-  .item .meta{flex-direction:row;flex-wrap:wrap;gap:4px 14px;text-align:left;order:-1;padding-top:0}
+.item .meta .now{color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.item .meta .now::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+@media (min-width:721px){
+  .item.has-teaser{grid-template-columns:clamp(210px,23vw,290px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+  .item.has-teaser .teaser{aspect-ratio:16/10;margin-top:4px}
 }
 
 /* the flat map, kept as the fallback when WebGL is unavailable */
@@ -576,7 +707,7 @@ ul.placelist{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1
 
 /* ---------- education / two-up ---------- */
 .twoup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(20px,3vw,44px)}
-.edu .yr{font-size:.76rem;font-weight:600;letter-spacing:.12em;color:var(--faint);margin-bottom:7px}
+.edu .yr{font-size:.76rem;font-weight:600;letter-spacing:.12em;color:var(--faint);margin-bottom:7px;font-variant-numeric:tabular-nums}
 .edu h3{font-family:var(--serif);font-weight:600;font-size:1.16rem;margin-bottom:3px;transition:color .2s}
 .edu:hover h3{color:var(--accent)}
 .edu .deg{font-size:.92rem;color:var(--accent);margin-bottom:10px}
@@ -596,24 +727,27 @@ ul.beyond p{font-size:.95rem;color:var(--ink2)}
 ul.beyond .when{font-size:.74rem;font-weight:500;color:var(--faint);margin-top:5px}
 
 /* ---------- contact ---------- */
-#contact{margin-top:clamp(60px,9vh,96px);background:var(--band);color:var(--band-ink2)}
-#contact .inner{padding-top:clamp(42px,6vw,72px);padding-bottom:clamp(42px,6vw,72px)}
+#contact{margin-top:clamp(60px,9vh,104px);background:var(--band);color:var(--band-ink2)}
+#contact .inner{padding-top:clamp(42px,6vw,80px);padding-bottom:clamp(42px,6vw,80px)}
 #contact h2{
   font-family:var(--serif);font-weight:600;color:var(--band-ink);
-  font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.16;margin-bottom:14px;
+  font-size:clamp(1.6rem,3.4vw,2.6rem);line-height:1.12;letter-spacing:-.015em;margin-bottom:14px;
 }
-#contact .kicker{color:var(--band-faint);margin-bottom:18px}
-#contact p{color:var(--band-ink2);max-width:56ch}
+#contact p{color:var(--band-ink2);max-width:52ch}
 .mailbig{
   display:inline-block;margin:26px 0 6px;font-family:var(--serif);font-weight:600;
-  font-size:clamp(1.15rem,3vw,1.85rem);color:var(--band-ink);
+  font-size:clamp(1.15rem,2.6vw,1.85rem);color:var(--band-ink);
   border-bottom:1px solid rgba(255,255,255,.3);transition:border-color .16s,color .16s;
   word-break:break-word;
 }
 .mailbig:hover{color:var(--band-link);border-bottom-color:var(--band-link)}
-.cxlinks{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;font-size:.9rem}
+.cxlinks{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-size:.9rem}
 .cxlinks a{color:var(--band-ink2);border-bottom:1px solid transparent;transition:color .16s,border-color .16s}
 .cxlinks a:hover{color:var(--band-ink);border-bottom-color:rgba(255,255,255,.4)}
+@media (min-width:1000px){
+  #contact .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--gut);align-items:end}
+  .mailbig{margin-top:0}
+}
 
 footer{background:var(--band);color:var(--band-faint);font-size:.8rem;border-top:1px solid var(--band-rule)}
 footer .inner{padding-top:20px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
@@ -625,50 +759,67 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
   html{scroll-behavior:auto}
 }
 @media print{
-  .chrome,#menu,#scrim{display:none}
+  .top,#menu,#scrim,.teaser,.scan,.detect,.morebtn{display:none}
+  .more{grid-template-rows:1fr!important}
   body::after{display:none}
-  .paper,.portrait img{box-shadow:none}
+  .paper,.frame{box-shadow:none}
   #contact,footer{background:#fff;color:#000}
   #contact h2,.mailbig{color:#000}
   #contact p,.cxlinks a{color:#333}
   figure.plate,.item{break-inside:avoid}
 }
+
 </style>
 </head>
 <body>
 
 <a class="skip" href="#intro">Skip to content</a>
 
-<!-- ==================== MENU ==================== -->
-<div class="chrome">
-  <button id="themebtn" type="button" aria-label="Switch to dark theme">
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4.2"/>
-      <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
-    </svg>
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/>
-    </svg>
-  </button>
-  <button id="menubtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span><span></span>
-  </button>
-</div>
+<!-- ==================== TOP BAR ==================== -->
+<header class="top" id="top">
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <div class="topin">
+    <a class="brand" href="#intro">Vansh Pandit</a>
+    <nav class="topnav" id="topnav" aria-label="Sections">
+      <a href="#interests">Interests</a>
+      <a href="#publication">Publication</a>
+      <a href="#research">Research</a>
+      <a href="#places">Places</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+      <span class="ink" aria-hidden="true"></span>
+    </nav>
+    <div class="tools">
+      <button id="themebtn" type="button" aria-label="Switch to dark theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/>
+        </svg>
+      </button>
+      <button id="menubtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
 <div id="scrim"></div>
-<nav id="menu" aria-label="Sections">
-  <a href="#intro"><i>01</i>Introduction</a>
-  <a href="#interests"><i>02</i>Research interests</a>
-  <a href="#publication"><i>03</i>Publication</a>
-  <a href="#research"><i>04</i>Research</a>
-  <a href="#places"><i>05</i>Where I&#39;ve worked</a>
-  <a href="#other"><i>06</i>Other work</a>
-  <a href="#education"><i>07</i>Education</a>
-  <a href="#beyond"><i>08</i>Beyond the lab</a>
-  <a href="#contact"><i>09</i>Contact</a>
+<nav id="menu" aria-label="All sections">
+  <a href="#intro">Introduction</a>
+  <a href="#interests">Research interests</a>
+  <a href="#publication">Publication</a>
+  <a href="#research">Research</a>
+  <a href="#places">Where I&#39;ve worked</a>
+  <a href="#other">Other work</a>
+  <a href="#education">Education</a>
+  <a href="#beyond">Beyond the lab</a>
+  <a href="#contact">Contact</a>
   <div class="sep"></div>
-  <a class="out" href="https://github.com/vansh287" rel="me noopener"><i>&nearr;</i>GitHub</a>
-  <a class="out" href="https://www.linkedin.com/in/vanshpandit/" rel="me noopener"><i>&nearr;</i>LinkedIn</a>
-  <a class="out" href="https://scholar.google.com/citations?user=r351yLgAAAAJ" rel="me noopener"><i>&nearr;</i>Google Scholar</a>
+  <a class="out" href="https://github.com/vansh287" rel="me noopener">GitHub <i>&nearr;</i></a>
+  <a class="out" href="https://www.linkedin.com/in/vanshpandit/" rel="me noopener">LinkedIn <i>&nearr;</i></a>
+  <a class="out" href="https://scholar.google.com/citations?user=r351yLgAAAAJ" rel="me noopener">Google Scholar <i>&nearr;</i></a>
 </nav>
 
 <main>
@@ -676,100 +827,112 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
 <!-- ==================== INTRO ==================== -->
 <section id="intro" class="wrap">
   <div class="introgrid">
-    <div>
-      <p class="kicker">Computer vision · Applied mathematics</p>
+    <div class="introtext">
       <h1>Vansh Pandit</h1>
       <p class="role">I teach machines to see.</p>
 
       <div class="prose">
         <p>I am a fourth-year BS-MS student in applied mathematics at <b>IISER Thiruvananthapuram</b>, and computer vision is the thing I keep coming back to. Most of my work so far has been on medical images: finding what matters in a scan, turning it into numbers that hold up, predicting something a clinician actually needs to know. But the questions that keep me there are not really about medicine.</p>
-        <p>What I care about is <b>generalisation</b>. A model that scores well on the data it was trained on can fall apart on data it has never seen, and I would rather have a small model whose reasoning I can follow than a large one I have to take on trust. That problem turns up everywhere: different hospitals and scanners, streets in weather nobody photographed, terrain a simulator invented. It is how I have ended up chasing it through PET/CT, ultrasound, driving scenes and a drone.</p>
       </div>
 
-      <p class="here"><b>Right now:</b> building the B-mode radiomics pipeline for QuantUS at TU Dresden, and looking for a master's thesis for next year. Medical imaging is the likeliest home for it, but I would happily be talked into another corner of vision.</p>
+      <p class="nowline"><span class="pulse" aria-hidden="true"></span><b>Now</b> <span>building the B-mode radiomics pipeline for QuantUS at TU Dresden, and looking for a master's thesis for next year. Medical imaging is the likeliest home for it, but I would happily be talked into another corner of vision.</span></p>
 
       <div class="introlinks">
         <a class="btn primary" href="#publication">Read my paper</a>
-        <a class="btn" href="#contact">Get in touch</a>
+        <ul class="iconlinks">
+          <li><a href="mailto:vansh23@iisertvm.ac.in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414.05 3.555zM0 4.697v7.104l5.803-3.558L0 4.697zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586l-1.239-.757zm3.436-.586L16 11.801V4.697l-5.803 3.546z"/></svg>Email</a></li>
+          <li><a href="https://scholar.google.com/citations?user=r351yLgAAAAJ" rel="me noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M0 202.3 256 0l256 202.3-121.1 96.2H121.1z"/><circle cx="256" cy="362.7" r="149.3"/></svg>Scholar</a></li>
+          <li><a href="https://github.com/vansh287" rel="me noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/vanshpandit/" rel="me noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146zm4.943 12.248V6.169H2.542v7.225h2.401zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248 1.327 1.248h.016zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4z"/></svg>LinkedIn</a></li>
+          <li><a href="mailto:vansh23@iisertvm.ac.in?subject=CV%20request"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0zM9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1zM4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zM4 10.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm.5 2.5a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1h-4z"/></svg>CV on request</a></li>
+        </ul>
       </div>
     </div>
 
-    <div class="side">
-    <figure class="portrait">
-      <picture>
-        <source type="image/webp" sizes="(max-width:820px) 230px, (max-width:1180px) 32vw, 340px"
-                srcset="img/vansh-340.webp 340w, img/vansh-560.webp 560w, img/vansh-880.webp 880w" />
-        <img src="img/vansh-560.jpg"
-             srcset="img/vansh-340.jpg 340w, img/vansh-560.jpg 560w, img/vansh-880.jpg 880w"
-             sizes="(max-width:820px) 230px, (max-width:1180px) 32vw, 340px"
-             width="880" height="1105" alt="Portrait of Vansh Pandit"
-             fetchpriority="high" decoding="async" />
-      </picture>
+    <figure class="portrait" id="portrait">
+      <div class="frame">
+        <picture>
+          <source type="image/webp" sizes="(max-width:820px) 230px, (max-width:1180px) 32vw, 380px"
+                  srcset="img/vansh-340.webp 340w, img/vansh-560.webp 560w, img/vansh-880.webp 880w" />
+          <img src="img/vansh-560.jpg"
+               srcset="img/vansh-340.jpg 340w, img/vansh-560.jpg 560w, img/vansh-880.jpg 880w"
+               sizes="(max-width:820px) 230px, (max-width:1180px) 32vw, 380px"
+               width="880" height="1105" alt="Portrait of Vansh Pandit"
+               fetchpriority="high" decoding="async" />
+        </picture>
+        <!-- a detector pass that locks onto the face: the page's one signature moment -->
+        <span class="scan" aria-hidden="true"></span>
+        <span class="detect" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tag">face <b>0.98</b></span></span>
+      </div>
       <figcaption><span>Vansh Pandit</span><span>Thiruvananthapuram, 2026</span></figcaption>
     </figure>
-    <div class="updates reveal">
-      <h2>Recent</h2>
-      <ul>
-        <li>
-          <span class="d">Aug 2026</span>
-          <p>First paper out. <a class="inline" href="#publication">Geometry Meets Metabolism</a> placed in the top 10 at the MICCAI 2026 HECKTOR challenge.</p>
-        </li>
-        <li>
-          <span class="d">Aug 2026</span>
-          <p>Wrapped up the PET/CT oncology work at IIT Jammu; code and feature tables released publicly.</p>
-        </li>
-        <li>
-          <span class="d">Jan 2026</span>
-          <p>Started on the QuantUS B-mode radiomics pipeline with TU Dresden.</p>
-        </li>
-        <li>
-          <span class="d">Dec 2025</span>
-          <p>LACAM-25, IISER Thiruvananthapuram.</p>
-        </li>
-      </ul>
-    </div>
-    </div>
   </div>
+</section>
+
+<!-- ==================== RECENT ==================== -->
+<section class="news wrap" aria-labelledby="news-h">
+  <div class="rail"><h2 id="news-h">Recent</h2></div>
+  <ol class="newslist">
+    <li><span class="d">Aug 2026</span><p>First paper out. <a class="inline" href="#publication">Geometry Meets Metabolism</a> placed in the top 10 at the MICCAI 2026 HECKTOR challenge.</p></li>
+    <li><span class="d">Aug 2026</span><p>Wrapped up the PET/CT oncology work at IIT Jammu; code and feature tables released publicly.</p></li>
+    <li><span class="d">Jan 2026</span><p>Started on the QuantUS B-mode radiomics pipeline with TU Dresden.</p></li>
+    <li><span class="d">Dec 2025</span><p>LACAM-25, IISER Thiruvananthapuram.</p></li>
+  </ol>
 </section>
 
 <!-- ==================== INTERESTS ==================== -->
 <section class="s wrap" id="interests">
-  <div class="shead reveal"><span class="n">02</span><h2>Research interests</h2></div>
-  <div class="prose">
-    <p>I want vision systems that earn trust: robust before they are clever, interpretable before they are state of the art. Whether a model points at the right thing matters to me more than where it lands on a leaderboard. Medicine is where that bar is hardest to clear, which is why most of my work lives there, but the same question follows me anywhere a model has to cope with data nobody showed it.</p>
-  </div>
-  <div class="tags reveal">
-    <span>Segmentation</span>
-    <span>Generalisation &amp; domain shift</span>
-    <span>Representation &amp; self-supervised learning</span>
-    <span>Novelty &amp; anomaly detection</span>
-    <span>3D / volumetric vision</span>
-    <span>Medical imaging &amp; radiomics</span>
-    <span>Survival analysis</span>
+  <div class="rail reveal"><h2>Research interests</h2></div>
+  <div class="sbody">
+    <div class="prose">
+      <p>What I care about is <b>generalisation</b>. A model that scores well on the data it was trained on can fall apart on data it has never seen, and I would rather have a small model whose reasoning I can follow than a large one I have to take on trust. That problem turns up everywhere: different hospitals and scanners, streets in weather nobody photographed, terrain a simulator invented. It is how I have ended up chasing it through PET/CT, ultrasound, driving scenes and a drone.</p>
+      <p>I want vision systems that earn trust: robust before they are clever, interpretable before they are state of the art. Whether a model points at the right thing matters to me more than where it lands on a leaderboard. Medicine is where that bar is hardest to clear, which is why most of my work lives there, but the same question follows me anywhere a model has to cope with data nobody showed it.</p>
+    </div>
+    <div class="tags reveal">
+      <span>Segmentation</span>
+      <span>Generalisation &amp; domain shift</span>
+      <span>Representation &amp; self-supervised learning</span>
+      <span>Novelty &amp; anomaly detection</span>
+      <span>3D / volumetric vision</span>
+      <span>Medical imaging &amp; radiomics</span>
+      <span>Survival analysis</span>
+    </div>
   </div>
 </section>
 
 <!-- ==================== PUBLICATION ==================== -->
 <section class="s wrap" id="publication">
-  <div class="shead reveal"><span class="n">03</span><h2>Publication</h2></div>
-
+  <div class="rail reveal"><h2>Publication</h2></div>
+  <div class="sbody">
   <article class="paper reveal">
-    <p class="venue">MICCAI 2026 · HECKTOR Challenge</p>
+    <p class="venue"><span>MICCAI 2026 · HECKTOR Challenge</span><span class="badge">Ranked in the top 10 of the challenge</span></p>
     <h3>Geometry Meets Metabolism: Interpretable Segmentation, Staging, and Prognosis in Head and Neck PET/CT</h3>
     <p class="authors"><em>V. Pandit</em> et al. · team Vision-II · August 2026</p>
-    <p class="badge">Ranked in the top 10 of the challenge</p>
 
     <div class="paperbody">
     <div>
     <div class="prose">
       <p>The challenge pools head-and-neck PET/CT scans from several hospitals and asks three clinical questions at once: outline the primary tumour and the involved lymph nodes, assign the tumour and nodal stage, and predict recurrence-free survival. We built one pipeline for all three, and designed every component for <b>stability across centres</b> rather than for the leaderboard.</p>
-      <p>That constraint decided the design. Nodal stage is read directly off a few geometric measurements of the segmented nodes, chiefly a greatest-dimension diameter that mirrors the size criterion a radiologist already uses, then refined by a fixed rule on metabolic activity. Tumour stage fuses a tabular classifier with a convolutional network on a tumour-centred crop. Survival is a Cox model over clinical variables and predicted stage, with imaging deliberately left out because it is the most scanner-dependent part of the pipeline. Every staging and survival component was selected by its accuracy on a hospital held out during development, not by its average.</p>
-      <p>Two results I did not expect: for nodal staging the plain geometric head beat every image model we tried, on the average centre and on the weakest one; and for survival, nothing with more capacity beat a linear model.</p>
+      <div class="more" id="paper-more">
+        <div>
+          <p>That constraint decided the design. Nodal stage is read directly off a few geometric measurements of the segmented nodes, chiefly a greatest-dimension diameter that mirrors the size criterion a radiologist already uses, then refined by a fixed rule on metabolic activity. Tumour stage fuses a tabular classifier with a convolutional network on a tumour-centred crop. Survival is a Cox model over clinical variables and predicted stage, with imaging deliberately left out because it is the most scanner-dependent part of the pipeline. Every staging and survival component was selected by its accuracy on a hospital held out during development, not by its average.</p>
+          <p>Two results I did not expect: for nodal staging the plain geometric head beat every image model we tried, on the average centre and on the weakest one; and for survival, nothing with more capacity beat a linear model.</p>
+        </div>
+      </div>
+      <button class="morebtn" type="button" aria-expanded="false" aria-controls="paper-more"><span>Read the full summary</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
     </div>
 
     <div class="paperlinks">
       <a class="btn primary" href="https://github.com/vansh287/HECKTOR2026-VisionII/blob/main/paper/HECKTOR_16.pdf" rel="noopener">Paper (PDF)</a>
       <a class="btn" href="https://github.com/vansh287/HECKTOR2026-VisionII" rel="noopener">Code &amp; reproduction</a>
+      <button class="btn" type="button" id="bibbtn" data-bib="@inproceedings{pandit2026geometry,
+  title     = {Geometry Meets Metabolism: Interpretable Segmentation, Staging, and Prognosis in Head and Neck PET/CT},
+  author    = {Pandit, Vansh and Shah, Ovais Iqbal and Jakhetiya, Vinit and Subudhi, Badri Narayan},
+  booktitle = {Head and Neck Tumor Segmentation and Outcome Prediction (HECKTOR), MICCAI},
+  year      = {2026},
+  url       = {https://github.com/vansh287/HECKTOR2026-VisionII/blob/main/paper/HECKTOR_16.pdf}
+}">Copy BibTeX</button>
+      <span class="sr" id="bibstatus" aria-live="polite"></span>
     </div>
     </div>
 
@@ -798,7 +961,7 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
       <a class="zoom" href="figures/pipeline-full.webp" target="_blank" rel="noopener"
          aria-label="Open the pipeline diagram at full size">
         <picture>
-          <source type="image/webp" sizes="(max-width:760px) 92vw, (max-width:1180px) 84vw, 900px"
+          <source type="image/webp" sizes="(max-width:760px) 92vw, (max-width:1240px) 66vw, 800px"
                   srcset="figures/pipeline-900.webp 900w, figures/pipeline-1400.webp 1400w, figures/pipeline-2000.webp 2000w" />
           <img src="figures/pipeline.png" width="2839" height="1520" loading="lazy" decoding="async"
                alt="Three-stage pipeline diagram. Stage one crops a co-registered PET/CT pair to 3.27 mm and segments the primary tumour and nodes with a five-fold nnU-Net, scored by Dice. Stage two derives nodal stage from six geometric features of the segmented nodes, including greatest diameter, count and laterality, through an ordinal gradient booster and a fixed PET activity gate at tau 2.5; tumour stage fuses an ImageNet-initialised ConvNeXt on a 140 mm crop with a gradient-boosted tabular model over seventeen shape and PET features, weighted 60 image to 40 tabular. Stage three predicts recurrence-free survival with a Cox proportional-hazards model over clinical variables and predicted stage only, with imaging deliberately excluded as scanner-dependent." />
@@ -810,7 +973,7 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
 
     <figure class="plate">
       <picture>
-        <source type="image/webp" sizes="(max-width:760px) 92vw, (max-width:1180px) 84vw, 900px"
+        <source type="image/webp" sizes="(max-width:760px) 92vw, (max-width:1240px) 66vw, 800px"
                 srcset="figures/models-800.webp 800w, figures/models-1181.webp 1181w" />
         <img src="figures/model_comparison.png" width="1181" height="382" loading="lazy" decoding="async"
              alt="Three bar charts comparing candidate models for nodal staging, tumour staging and survival. Each candidate shows a blue bar for the mean over held-out centres and an orange bar for the worst held-out centre. The geometric nodal head, the ConvNeXt tumour model and the Cox survival model are outlined as the chosen components." />
@@ -818,74 +981,67 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
       <figcaption><b>Figure 2.</b> Why these components. Blue is the mean over held-out centres, orange is the worst one. Selecting on the worst centre instead of the mean is what put the geometric head and the linear survival model into the final pipeline.</figcaption>
     </figure>
   </article>
+  </div>
 </section>
 
 <!-- ==================== RESEARCH ==================== -->
 <section class="s wrap" id="research">
-  <div class="shead reveal"><span class="n">04</span><h2>Research</h2></div>
+  <div class="rail reveal"><h2>Research</h2></div>
+  <div class="sbody">
 
-  <article class="item reveal">
-    <div>
-      <h3>Reading ultrasound before it becomes a picture</h3>
-      <div class="prose">
-        <p>I develop the core B-mode radiomics pipeline of QuantUS, an open-source quantitative ultrasound platform. It computes first-order and GLCM texture features directly from <b>raw RF signals</b>, before the beamformed grey image most people picture as an ultrasound exists.</p>
-        <p>The features are the easy half. The hard half is making a number mean the same thing on two different machines, so I implemented phantom-based normalisation for device-independent, reproducible results. I also work on backend refactoring and GUI integration, because a method is only useful if a clinical researcher can reach it.</p>
+    <article class="item reveal has-teaser">
+      <div class="teaser" aria-hidden="true"><canvas data-teaser="quantus"></canvas></div>
+      <div class="itembody">
+        <p class="meta"><span class="now">Ongoing</span><span>QuantUS · TU Dresden</span><span>Jan 2026 →</span></p>
+        <h3>Reading ultrasound before it becomes a picture</h3>
+        <div class="prose">
+          <p>I develop the core B-mode radiomics pipeline of QuantUS, an open-source quantitative ultrasound platform. It computes first-order and GLCM texture features directly from <b>raw RF signals</b>, before the beamformed grey image most people picture as an ultrasound exists.</p>
+          <p>The features are the easy half. The hard half is making a number mean the same thing on two different machines, so I implemented phantom-based normalisation for device-independent, reproducible results. I also work on backend refactoring and GUI integration, because a method is only useful if a clinical researcher can reach it.</p>
+        </div>
       </div>
-    </div>
-    <div class="meta">
-      <span class="now">Ongoing</span>
-      <span>QuantUS · TU Dresden</span>
-      <span>Jan 2026 →</span>
-    </div>
-  </article>
+    </article>
 
-  <article class="item reveal">
-    <div>
-      <h3>One pipeline, three clinical questions</h3>
-      <div class="prose">
-        <p>A unified multimodal pipeline for head-and-neck cancer on FDG-PET/CT, answering three clinically linked questions at once: segmenting the primary tumour and the involved lymph nodes, predicting radiological TN stage, and estimating recurrence-free survival.</p>
-        <p>Radiomics-inspired texture features and robust normalisation keep the numbers comparable between centres, and the whole thing is packaged with Docker so it reproduces. Written up as <a class="inline" href="#publication">Geometry Meets Metabolism</a>, which placed in the top 10 of the challenge.</p>
+    <article class="item reveal has-teaser">
+      <div class="teaser" aria-hidden="true"><canvas data-teaser="petct"></canvas></div>
+      <div class="itembody">
+        <p class="meta"><span>IIT Jammu</span><span>MICCAI 2026 HECKTOR</span><span>Jun – Aug 2026</span></p>
+        <h3>One pipeline, three clinical questions</h3>
+        <div class="prose">
+          <p>A unified multimodal pipeline for head-and-neck cancer on FDG-PET/CT, answering three clinically linked questions at once: segmenting the primary tumour and the involved lymph nodes, predicting radiological TN stage, and estimating recurrence-free survival.</p>
+          <p>Radiomics-inspired texture features and robust normalisation keep the numbers comparable between centres, and the whole thing is packaged with Docker so it reproduces. Written up as <a class="inline" href="#publication">Geometry Meets Metabolism</a>, which placed in the top 10 of the challenge.</p>
+        </div>
       </div>
-    </div>
-    <div class="meta">
-      <span>IIT Jammu</span>
-      <span>MICCAI 2026 HECKTOR</span>
-      <span>Jun – Aug 2026</span>
-    </div>
-  </article>
+    </article>
 
-  <article class="item reveal">
-    <div>
-      <h3>Segmenting things no dataset warned you about</h3>
-      <div class="prose">
-        <p>A vision system that only recognises what it was shown is a liability on a real road. I built a pipeline for semantic segmentation of both known and <b>novel</b> objects, extending AIDE with lightweight captioning models (GLAMM, CODA-LM) so the system can describe what it cannot yet classify. Prototyped on Cityscapes, benchmarked on IDD, IDD-Anomaly and Carla-Anomaly.</p>
-        <p>This is the project that decided the rest. Segmentation was the first time I could watch the mathematics do something visible.</p>
+    <article class="item reveal has-teaser">
+      <div class="teaser" aria-hidden="true"><canvas data-teaser="road"></canvas></div>
+      <div class="itembody">
+        <p class="meta"><span>IISER Thiruvananthapuram</span><span>Aug – Dec 2025</span></p>
+        <h3>Segmenting things no dataset warned you about</h3>
+        <div class="prose">
+          <p>A vision system that only recognises what it was shown is a liability on a real road. I built a pipeline for semantic segmentation of both known and <b>novel</b> objects, extending AIDE with lightweight captioning models (GLAMM, CODA-LM) so the system can describe what it cannot yet classify. Prototyped on Cityscapes, benchmarked on IDD, IDD-Anomaly and Carla-Anomaly.</p>
+          <p>This is the project that decided the rest. Segmentation was the first time I could watch the mathematics do something visible.</p>
+        </div>
       </div>
-    </div>
-    <div class="meta">
-      <span>IISER Thiruvananthapuram</span>
-      <span>Aug – Dec 2025</span>
-    </div>
-  </article>
+    </article>
 
-  <article class="item reveal">
-    <div>
-      <h3>Rebuilding machine learning before trusting it</h3>
-      <div class="prose">
-        <p>A summer implementing classical and Bayesian machine-learning models from scratch in NumPy, then comparing them honestly against their scikit-learn equivalents on real data. The library call is one line; knowing why it converges is the education.</p>
+    <article class="item reveal has-teaser">
+      <div class="teaser" aria-hidden="true"><canvas data-teaser="fit"></canvas></div>
+      <div class="itembody">
+        <p class="meta"><span>IIT Madras</span><span>May – Jul 2025</span></p>
+        <h3>Rebuilding machine learning before trusting it</h3>
+        <div class="prose">
+          <p>A summer implementing classical and Bayesian machine-learning models from scratch in NumPy, then comparing them honestly against their scikit-learn equivalents on real data. The library call is one line; knowing why it converges is the education.</p>
+        </div>
       </div>
-    </div>
-    <div class="meta">
-      <span>IIT Madras</span>
-      <span>May – Jul 2025</span>
-    </div>
-  </article>
+    </article>
+  </div>
 </section>
 
 <!-- ==================== PLACES / GLOBE ==================== -->
 <section class="s wrap" id="places">
-  <div class="shead reveal"><span class="n">05</span><h2>Where I&#39;ve worked</h2></div>
-
+  <div class="rail reveal"><h2>Where I&#39;ve worked</h2></div>
+  <div class="sbody">
   <div class="globewrap reveal" id="globewrap">
     <div class="globestage">
       <canvas id="globe" width="640" height="640" aria-hidden="true"></canvas>
@@ -977,39 +1133,40 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
       <p class="mapcap"><span id="mapread">Pick a place and the globe turns to it. Drag to spin it yourself.</span></p>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- ==================== OTHER WORK ==================== -->
 <section class="s wrap" id="other">
-  <div class="shead reveal"><span class="n">06</span><h2>Other work</h2></div>
+  <div class="rail reveal"><h2>Other work</h2></div>
+  <div class="sbody">
 
-  <article class="item reveal">
-    <div>
-      <h3>Teaching a drone to stay out of sight</h3>
-      <div class="prose">
-        <p>A custom 3D Gymnasium environment with simplified flight physics, 12-ray LiDAR sensing, procedurally generated terrain and moving observers with limited fields of view. I shaped a multi-objective reward and trained a <b>PPO</b> agent with Stable-Baselines3 and curriculum learning until it could reach its waypoints while staying out of the observers' cones.</p>
-        <p>I also built interactive visualisers in Pygame and Ursina, because watching a policy fly is a much faster way to learn what it has understood than reading a reward curve.</p>
+    <article class="item reveal has-teaser">
+      <div class="teaser" aria-hidden="true"><canvas data-teaser="drone"></canvas></div>
+      <div class="itembody">
+        <p class="meta"><span>Side project</span><span>Deep reinforcement learning</span></p>
+        <h3>Teaching a drone to stay out of sight</h3>
+        <div class="prose">
+          <p>A custom 3D Gymnasium environment with simplified flight physics, 12-ray LiDAR sensing, procedurally generated terrain and moving observers with limited fields of view. I shaped a multi-objective reward and trained a <b>PPO</b> agent with Stable-Baselines3 and curriculum learning until it could reach its waypoints while staying out of the observers' cones.</p>
+          <p>I also built interactive visualisers in Pygame and Ursina, because watching a policy fly is a much faster way to learn what it has understood than reading a reward curve.</p>
+        </div>
       </div>
-    </div>
-    <div class="meta">
-      <span>Side project</span>
-      <span>Deep reinforcement learning</span>
-    </div>
-  </article>
+    </article>
+  </div>
 </section>
 
 <!-- ==================== EDUCATION ==================== -->
 <section class="s wrap" id="education">
-  <div class="shead reveal"><span class="n">07</span><h2>Education</h2></div>
-
+  <div class="rail reveal"><h2>Education</h2></div>
+  <div class="sbody">
   <div class="twoup reveal">
-    <div class="edu reveal">
+    <div class="edu">
       <div class="yr">2023 – 2028 (expected)</div>
       <h3>IISER Thiruvananthapuram</h3>
       <div class="deg">BS-MS Dual Degree, Applied Mathematics</div>
       <p>I grew up in Kashmir and moved most of the length of India to study by the Arabian Sea. The plan was biology, but my Class XII stream did not offer it, so I took applied mathematics and spent the early years deliberately sampling fields until one stuck. Medical imaging turned out to be the way back to the first plan.</p>
     </div>
-    <div class="edu reveal">
+    <div class="edu">
       <div class="yr">2023</div>
       <h3>KC Gurukul Public School, Jammu</h3>
       <div class="deg">Higher Secondary Certificate</div>
@@ -1031,11 +1188,13 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
       <p>Linear Algebra, Probability Theory, Mathematical Statistics, Machine Learning, Deep Learning, Reinforcement Learning, Scientific Computing, Data Structures and Algorithms.</p>
     </div>
   </div>
+  </div>
 </section>
 
 <!-- ==================== BEYOND ==================== -->
 <section class="s wrap" id="beyond">
-  <div class="shead reveal"><span class="n">08</span><h2>Beyond the lab</h2></div>
+  <div class="rail reveal"><h2>Beyond the lab</h2></div>
+  <div class="sbody">
   <ul class="beyond reveal">
     <li>
       <b>Red Cross Mission</b>
@@ -1052,6 +1211,7 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
       <div class="when">2025</div>
     </li>
   </ul>
+  </div>
 </section>
 
 </main>
@@ -1059,15 +1219,18 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
 <!-- ==================== CONTACT ==================== -->
 <section id="contact">
   <div class="wrap inner">
-    <p class="kicker">09 · Contact</p>
-    <h2>Looking for a master&#39;s thesis.</h2>
-    <p>Collaboration ideas, thesis directions, a hard question, or a note telling me something on this page is wrong. Especially that last one. I read everything, and I answer.</p>
-    <a class="mailbig" href="mailto:vansh23@iisertvm.ac.in">vansh23@iisertvm.ac.in</a>
-    <div class="cxlinks">
-      <a href="https://github.com/vansh287" rel="me noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/vanshpandit/" rel="me noopener">LinkedIn</a>
-      <a href="https://scholar.google.com/citations?user=r351yLgAAAAJ" rel="me noopener">Google Scholar</a>
-      <a href="mailto:vansh23@iisertvm.ac.in?subject=CV%20request">CV on request</a>
+    <div>
+      <h2>Looking for a master&#39;s thesis.</h2>
+      <p>Collaboration ideas, thesis directions, a hard question, or a note telling me something on this page is wrong. Especially that last one. I read everything, and I answer.</p>
+    </div>
+    <div>
+      <a class="mailbig" href="mailto:vansh23@iisertvm.ac.in">vansh23@iisertvm.ac.in</a>
+      <div class="cxlinks">
+        <a href="https://github.com/vansh287" rel="me noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/vanshpandit/" rel="me noopener">LinkedIn</a>
+        <a href="https://scholar.google.com/citations?user=r351yLgAAAAJ" rel="me noopener">Google Scholar</a>
+        <a href="mailto:vansh23@iisertvm.ac.in?subject=CV%20request">CV on request</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1076,7 +1239,7 @@ footer .altlink:hover{color:var(--band-link);border-bottom-color:currentColor}
   <div class="wrap inner">
     <span>&copy; <span id="yr">2026</span> Vansh Pandit</span>
     <span><a class="altlink" href="paper.html">Also written as a paper: Learning to See, Carefully &rarr;</a></span>
-    <span>Last updated September 2026</span>
+    <span>Last updated December 2026</span>
   </div>
 </footer>
 
@@ -1117,7 +1280,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   });
 })();
 
-/* ---------- menu ---------- */
+/* ---------- phone menu ---------- */
 (function(){
   var btn = document.getElementById('menubtn'),
       menu = document.getElementById('menu'),
@@ -1138,6 +1301,8 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true'){ setOpen(false); btn.focus(); }
   });
+  /* the desktop bar replaces the menu; never leave it open across a resize */
+  matchMedia('(min-width:1000px)').addEventListener('change', function(e){ if(e.matches) setOpen(false); });
 
   /* keep focus inside the panel while it is open */
   menu.addEventListener('keydown', function(e){
@@ -1148,21 +1313,120 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     if(e.shiftKey && document.activeElement === first){ e.preventDefault(); btn.focus(); }
     else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); btn.focus(); }
   });
+})();
 
-  /* mark the section you are currently in */
-  var links = Array.prototype.slice.call(menu.querySelectorAll('a[href^="#"]'));
-  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
-  var ticking = false;
-  function spy(){
-    ticking = false;
-    var line = scrollY + innerHeight * 0.32, cur = -1;
-    targets.forEach(function(t, i){ if(t && t.offsetTop <= line) cur = i; });
-    links.forEach(function(a, i){ a.classList.toggle('here', i === cur); });
+/* ---------- scroll: progress line, bar state, current section ---------- */
+(function(){
+  var top = document.getElementById('top'),
+      bar = document.getElementById('progress'),
+      nav = document.getElementById('topnav'),
+      ink = nav ? nav.querySelector('.ink') : null,
+      h1 = document.querySelector('#intro h1');
+
+  function group(sel){
+    var links = Array.prototype.slice.call(document.querySelectorAll(sel));
+    return links.map(function(a){ return {a:a, t:document.querySelector(a.getAttribute('href'))}; })
+                .filter(function(x){ return x.t; });
   }
-  addEventListener('scroll', function(){
-    if(!ticking){ ticking = true; requestAnimationFrame(spy); }
-  }, {passive:true});
-  spy();
+  var menuLinks = group('#menu a[href^="#"]'),
+      navLinks = group('#topnav a[href^="#"]');
+
+  function current(list){
+    var line = scrollY + innerHeight * 0.32, cur = null;
+    list.forEach(function(x){ if(x.t.getBoundingClientRect().top + scrollY <= line) cur = x; });
+    /* the last section is short: count it as reached once the page bottoms out */
+    if(innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && list.length) cur = list[list.length - 1];
+    return cur;
+  }
+  function moveInk(a){
+    if(!ink) return;
+    if(!a){ nav.classList.remove('on'); return; }
+    nav.style.setProperty('--x', a.offsetLeft + 13 + 'px');
+    nav.style.setProperty('--w', a.offsetWidth - 26 + 'px');
+    nav.classList.add('on');
+  }
+
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
+    top.classList.toggle('scrolled', scrollY > 8);
+    if(h1) top.classList.toggle('past', h1.getBoundingClientRect().bottom < 40);
+
+    var m = current(menuLinks);
+    menuLinks.forEach(function(x){ x.a.classList.toggle('here', x === m); });
+    /* the bar lists fewer sections than the menu: mark one only when you are really in it */
+    var n = null;
+    navLinks.forEach(function(x){ if(m && x.t === m.t) n = x; });
+    navLinks.forEach(function(x){ x.a.classList.toggle('here', x === n); });
+    moveInk(n ? n.a : null);
+  }
+  function ask(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', ask, {passive:true});
+  addEventListener('resize', ask);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
+  update();
+})();
+
+/* ---------- portrait: the detector pass, once on load and again on hover ---------- */
+(function(){
+  var p = document.getElementById('portrait');
+  if(!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var busy = false;
+  function run(){
+    if(busy) return;
+    busy = true;
+    p.classList.remove('run');
+    void p.offsetWidth;            /* restart the keyframes */
+    p.classList.add('run');
+    setTimeout(function(){ busy = false; }, 2600);
+  }
+  run();
+  p.addEventListener('mouseenter', run);
+})();
+
+/* ---------- publication: fold the long summary, copy the BibTeX ---------- */
+(function(){
+  var btn = document.querySelector('.morebtn');
+  if(btn){
+    var box = document.getElementById(btn.getAttribute('aria-controls')),
+        lbl = btn.querySelector('span');
+    box.inert = true;
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      box.classList.toggle('open', open);
+      box.inert = !open;
+      lbl.textContent = open ? 'Show less' : 'Read the full summary';
+    });
+  }
+
+  var bib = document.getElementById('bibbtn'),
+      status = document.getElementById('bibstatus');
+  if(!bib) return;
+  function copied(ok){
+    bib.textContent = ok ? 'Copied' : 'Copy failed';
+    bib.classList.toggle('done', ok);
+    status.textContent = ok ? 'BibTeX copied to the clipboard.' : 'Could not copy. Select the citation in the paper PDF instead.';
+    setTimeout(function(){ bib.textContent = 'Copy BibTeX'; bib.classList.remove('done'); }, 2000);
+  }
+  function fallback(text){
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(t);
+    copied(ok);
+  }
+  bib.addEventListener('click', function(){
+    var text = bib.getAttribute('data-bib');
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ copied(true); }, function(){ fallback(text); });
+    } else fallback(text);
+  });
 })();
 
 /* ---------- map: read out the place under the cursor ---------- */
@@ -1176,6 +1440,517 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     n.addEventListener('click', function(){ out.textContent = n.dataset.blurb; });
   });
 })();
+
+</script>
+
+<script>
+/* Small drawn animations beside each project, one per research topic.
+   Every scene is drawn from scratch on a canvas in the page's own colours
+   (no patient data, no dataset images). A scene runs only while it is on
+   screen; a visitor who asks for reduced motion gets one still frame. */
+(function(){
+  var cvs = Array.prototype.slice.call(document.querySelectorAll('canvas[data-teaser]'));
+  if(!cvs.length) return;
+
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var P = {};
+  var FONT = '600 10px Switzer, "Helvetica Neue", Arial, sans-serif';
+
+  /* ---------- helpers ---------- */
+  function readPalette(){
+    var s = getComputedStyle(document.documentElement);
+    ['ink','ink2','faint','rule','accent','paper','paper2','warn'].forEach(function(k){
+      P[k] = s.getPropertyValue('--' + k).trim() || '#888888';
+    });
+  }
+  function rgb(hex){
+    var h = hex.replace('#','');
+    if(h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function rgba(hex, a){ var c = rgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function rng(seed){
+    return function(){
+      seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
+  function seg(t, a, b){ return clamp((t - a) / (b - a), 0, 1); }        /* progress of t through [a, b] */
+  function out3(x){ x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function inout(x){ x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+  /* a small filled label, used for "B-mode", "T", "unknown" and the like */
+  function tag(ctx, text, x, y, bg, fg, align){
+    ctx.font = FONT;
+    var tw = ctx.measureText(text).width, pw = tw + 10, ph = 15;
+    var left = align === 'right' ? x - pw : align === 'center' ? x - pw / 2 : x;
+    ctx.fillStyle = bg; ctx.fillRect(left, y - ph, pw, ph);
+    ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, left + 5, y - 4);
+    return pw;
+  }
+  function text(ctx, s, x, y, col, align){
+    ctx.font = FONT; ctx.fillStyle = col; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+  }
+  /* a closed, slightly irregular outline: what a segmentation contour looks like */
+  function blob(cx, cy, rx, ry, k){
+    var pts = [];
+    for(var i = 0; i < 72; i++){
+      var a = i / 72 * Math.PI * 2;
+      var f = 1 + .09 * Math.sin(2 * a + k) + .06 * Math.sin(3 * a + k * 1.7) + .035 * Math.cos(5 * a + k * .6);
+      pts.push([cx + rx * f * Math.cos(a), cy + ry * f * Math.sin(a)]);
+    }
+    return pts;
+  }
+  function poly(ctx, pts, frac){
+    var n = pts.length, m = frac === undefined ? n : Math.floor(n * frac);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for(var i = 1; i <= m; i++){ var p = pts[i % n]; ctx.lineTo(p[0], p[1]); }
+  }
+  function shape(ctx, pts){
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for(var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+
+  var SCENES = {};
+
+  /* ---------- QuantUS: raw RF lines become a B-mode image behind a sweep ---------- */
+  SCENES.quantus = {
+    period: 6.6, still: 3.1,
+    init: function(w, h){
+      var R = rng(7), fw = Math.ceil(w / 2), fh = Math.ceil(h / 2);
+      var f = new Float32Array(fw * fh), g = new Float32Array(fw * fh);
+      var lx = .64 * fw, ly = .6 * fh, lr = .2 * Math.min(fw, fh);
+      var x, y, i;
+      for(y = 0; y < fh; y++) for(x = 0; x < fw; x++){
+        var sp = Math.sqrt(-2 * Math.log(R() || 1e-6));                      /* Rayleigh speckle */
+        var depth = y / fh;
+        var tissue = .5 + .16 * Math.sin(depth * 6 + x / fw * 1.4)
+                   + .9 * Math.exp(-Math.pow((depth - .22) / .03, 2));         /* a bright fascia line */
+        var d = Math.hypot((x - lx) / lr, (y - ly) / (lr * .78));
+        var lesion = d < 1 ? .14 + .86 * d * d * d : 1;                       /* a dark (hypoechoic) lesion */
+        var rim = .55 * Math.exp(-Math.pow((d - 1.02) / .1, 2));
+        f[y * fw + x] = sp * (tissue * lesion + rim) * (1 - .4 * depth);      /* attenuation with depth */
+      }
+      for(y = 0; y < fh; y++) for(x = 0; x < fw; x++){                         /* speckle is elongated sideways */
+        i = y * fw + x;
+        g[i] = (2 * f[i] + f[x > 0 ? i - 1 : i] + f[x < fw - 1 ? i + 1 : i]) / 4;
+      }
+      var oc = document.createElement('canvas'); oc.width = fw; oc.height = fh;
+      /* drawn the way a scanner shows it, light speckle on black, in either theme */
+      var octx = oc.getContext('2d'), img = octx.createImageData(fw, fh), lo = [13, 14, 17], hi = [236, 235, 230];
+      for(i = 0; i < fw * fh; i++){
+        var v = clamp(g[i] / 1.7, 0, 1);
+        img.data[i * 4] = lo[0] + (hi[0] - lo[0]) * v;
+        img.data[i * 4 + 1] = lo[1] + (hi[1] - lo[1]) * v;
+        img.data[i * 4 + 2] = lo[2] + (hi[2] - lo[2]) * v;
+        img.data[i * 4 + 3] = 255;
+      }
+      octx.putImageData(img, 0, 0);
+      var cols = Math.max(12, Math.round(w / 10)), ph = [];
+      for(i = 0; i < cols; i++) ph.push(R() * 6.283);
+      return {oc:oc, g:g, fw:fw, fh:fh, cols:cols, dx:w / cols, ph:ph};
+    },
+    draw: function(ctx, w, h, t, S){
+      ctx.fillStyle = P.paper2; ctx.fillRect(0, 0, w, h);
+      var back = seg(t, 5.5, 6.4);                     /* the image dissolves back into RF before the loop */
+      var sx = -10 + (w + 20) * inout(seg(t, .5, 4.9));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, Math.max(0, sx), h); ctx.clip();
+      ctx.globalAlpha = 1 - back;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(S.oc, 0, 0, w, h);
+      ctx.restore();
+
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 1;
+      for(var c = 0; c < S.cols; c++){
+        var x0 = (c + .5) * S.dx, a = x0 > sx ? .85 : back * .85;
+        if(a <= 0) continue;
+        ctx.globalAlpha = a;
+        var fx = Math.min(S.fw - 1, Math.floor(x0 / 2));
+        ctx.beginPath();
+        for(var y = 0; y <= h; y++){
+          var e = S.g[Math.min(S.fh - 1, y >> 1) * S.fw + fx];
+          var xx = x0 + Math.min(S.dx * .6, e * S.dx * .36) * Math.sin(y * 1.15 + S.ph[c] + t * 5);
+          if(y === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      if(sx > 0 && sx < w && back === 0){
+        var gr = ctx.createLinearGradient(sx - 26, 0, sx, 0);
+        gr.addColorStop(0, rgba(P.accent, 0)); gr.addColorStop(1, rgba(P.accent, .24));
+        ctx.fillStyle = gr; ctx.fillRect(sx - 26, 0, 26, h);
+        ctx.fillStyle = P.accent; ctx.fillRect(sx - 1, 0, 2, h);
+      }
+      if(sx > 70 && back < .5) tag(ctx, 'B-mode', 8, 22, 'rgba(236,235,230,.92)', '#14151a');
+      if(sx < w - 40 || back > .5) tag(ctx, 'raw RF', w - 8, 22, rgba(P.paper, .9), P.accent, 'right');
+    }
+  };
+
+  /* ---------- PET/CT: hot spots get outlined, staged, then a survival curve ---------- */
+  SCENES.petct = {
+    period: 7.6, still: 5.6,
+    init: function(w, h){
+      var cx = .38 * w, cy = .53 * h, rx = Math.min(.3 * w, .5 * h), ry = .4 * h, m = Math.min(w, h);
+      var spots = [
+        {x:cx + .2 * rx, y:cy - .2 * ry, r:.13 * m, k:1.3, label:'T'},
+        {x:cx - .56 * rx, y:cy + .02 * ry, r:.065 * m, k:4.1, label:'N'},
+        {x:cx + .64 * rx, y:cy + .14 * ry, r:.055 * m, k:2.6, label:'N'}
+      ];
+      spots.forEach(function(s){ s.c = blob(s.x, s.y, s.r * 1.18, s.r * 1.05, s.k); });
+      var body = blob(cx, cy, rx, ry, .4).map(function(p){ return [cx + (p[0] - cx) * .97, cy + (p[1] - cy) * .97]; });
+      return {cx:cx, cy:cy, rx:rx, ry:ry, spots:spots, body:body,
+              km:{x:.76 * w, y:.2 * h, w:.19 * w, h:.46 * h}};
+    },
+    draw: function(ctx, w, h, t, S){
+      var fade = 1 - seg(t, 6.7, 7.5);
+      /* the neck in cross-section: soft tissue, spine, airway */
+      shape(ctx, S.body); ctx.fillStyle = rgba(P.ink, .07); ctx.fill();
+      ctx.strokeStyle = rgba(P.ink, .28); ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(S.cx, S.cy + .5 * S.ry, .2 * S.ry, .17 * S.ry, 0, 0, 7); ctx.fillStyle = rgba(P.ink, .16); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(S.cx - .05 * S.rx, S.cy - .3 * S.ry, .13 * S.ry, .1 * S.ry, 0, 0, 7); ctx.fillStyle = P.paper2; ctx.fill();
+
+      /* metabolic hot spots, the way a PET reads them */
+      S.spots.forEach(function(s, i){
+        var gr = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 1.3);
+        gr.addColorStop(0, rgba(P.ink, .92)); gr.addColorStop(.55, rgba(P.ink, .5)); gr.addColorStop(1, rgba(P.ink, 0));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 1.3, 0, 7); ctx.fill();
+      });
+
+      /* contours trace on, one structure after another */
+      ctx.lineWidth = 1.6; ctx.strokeStyle = P.accent;
+      S.spots.forEach(function(s, i){
+        var p = out3(seg(t, .8 + i * .45, 2.1 + i * .45));
+        if(p <= 0) return;
+        ctx.globalAlpha = fade;
+        poly(ctx, s.c, p); ctx.stroke();
+        if(p >= 1){ shape(ctx, s.c); ctx.fillStyle = rgba(P.accent, .16 * seg(t, 2.4 + i * .3, 3)); ctx.fill(); }
+        var lp = seg(t, 3 + i * .15, 3.3 + i * .15);
+        if(lp > 0){
+          ctx.globalAlpha = fade * lp;
+          tag(ctx, s.label, s.x + s.r * 1.2 + 2, s.y - s.r * .6, P.accent, P.paper);
+        }
+      });
+      ctx.globalAlpha = 1;
+
+      /* recurrence-free survival: a Kaplan-Meier step curve draws in */
+      var K = S.km, kp = seg(t, 3.6, 5.6);
+      ctx.globalAlpha = fade * seg(t, 3.3, 3.7);
+      ctx.strokeStyle = rgba(P.ink, .35); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(K.x, K.y); ctx.lineTo(K.x, K.y + K.h); ctx.lineTo(K.x + K.w, K.y + K.h); ctx.stroke();
+      text(ctx, 'RFS', K.x, K.y - 5, P.ink2);
+      var steps = [[0, 1], [.14, .93], [.27, .84], [.41, .78], [.56, .71], [.7, .67], [.86, .62], [1, .62]];
+      ctx.save(); ctx.beginPath(); ctx.rect(K.x, K.y - 2, K.w * kp + 1, K.h + 4); ctx.clip();
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 1.6; ctx.beginPath();
+      steps.forEach(function(s, i){
+        var X = K.x + s[0] * K.w, Y = K.y + (1 - s[1]) * K.h * 1.9;
+        if(i === 0) ctx.moveTo(X, Y);
+        else { ctx.lineTo(X, K.y + (1 - steps[i - 1][1]) * K.h * 1.9); ctx.lineTo(X, Y); }
+      });
+      ctx.stroke(); ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  /* ---------- driving scene: classes fill in, one object has no class ---------- */
+  SCENES.road = {
+    period: 7.6, still: 5.2,
+    init: function(w, h){
+      var yh = .42 * h, vx = .52 * w;
+      var L = function(x, y){ return [x * w, y * h]; };
+      var V = function(dx, dy){ return [vx + dx * w, yh + dy * h]; };
+      var S = {
+        sky:   [L(0, 0), L(1, 0), L(1, .1), V(.05, -.08), V(-.05, -.06), L(0, .04)],
+        bldL:  [L(0, .04), V(-.05, -.06), V(-.05, 0), L(0, .8)],
+        bldR:  [L(1, .1), V(.05, -.08), V(.05, 0), L(1, .8)],
+        walkL: [L(0, .8), V(-.05, 0), V(-.022, 0), L(.07, 1), L(0, 1)],
+        walkR: [L(1, .8), V(.05, 0), V(.022, 0), L(.95, 1), L(1, 1)],
+        road:  [V(-.022, 0), V(.022, 0), L(.95, 1), L(.07, 1)],
+        car:   [L(.61, .83), L(.61, .73), L(.645, .715), L(.668, .635), L(.762, .635), L(.785, .715), L(.82, .73), L(.82, .83)],
+        cow:   {x:.37 * w, y:.64 * h, s:Math.min(w, h) / 175},
+        yh:yh, vx:vx
+      };
+      S.lines = [];                                       /* vertical breaks between buildings */
+      [.18, .4, .62].forEach(function(u){
+        var xL = u * (vx - .05 * w);
+        S.lines.push([[xL, .04 * h + u * (yh - .06 * h - .04 * h)], [xL, .8 * h - u * (.8 * h - yh)]]);
+        var xR = w - u * (w - vx - .05 * w);
+        S.lines.push([[xR, .1 * h + u * (yh - .08 * h - .1 * h)], [xR, .8 * h - u * (.8 * h - yh)]]);
+      });
+      return S;
+    },
+    cow: function(ctx, C, fill, stroke){
+      var s = C.s, x = C.x, y = C.y;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 12 * s, 6 * s, 0, 0, 7);
+      ctx.moveTo(x + 15 * s + 3.6 * s, y - 5 * s); ctx.ellipse(x + 15 * s, y - 5 * s, 3.6 * s, 3 * s, 0, 0, 7);
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath();
+      [-8, -4, 5, 9].forEach(function(dx){ ctx.moveTo(x + dx * s, y + 4 * s); ctx.lineTo(x + dx * s, y + 11 * s); });
+      ctx.stroke();
+    },
+    draw: function(ctx, w, h, t, S){
+      var fade = 1 - seg(t, 6.8, 7.5);
+      var sx = w * inout(seg(t, .4, 2.9));
+      var classes = [['sky', rgba(P.accent, .1)], ['bldL', rgba(P.ink, .14)], ['bldR', rgba(P.ink, .14)],
+                     ['walkL', rgba(P.ink, .06)], ['walkR', rgba(P.ink, .06)], ['road', rgba(P.accent, .26)],
+                     ['car', rgba(P.accent, .62)]];
+
+      /* class colours, painted only behind the sweep */
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, sx, h); ctx.clip();
+      ctx.globalAlpha = fade;
+      classes.forEach(function(c){ shape(ctx, S[c[0]]); ctx.fillStyle = c[1]; ctx.fill(); });
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      /* the line drawing on top */
+      ctx.strokeStyle = rgba(P.ink, .42); ctx.lineWidth = 1;
+      ['bldL', 'bldR', 'walkL', 'walkR', 'road', 'car'].forEach(function(k){ shape(ctx, S[k]); ctx.stroke(); });
+      ctx.beginPath();
+      S.lines.forEach(function(l){ ctx.moveTo(l[0][0], l[0][1]); ctx.lineTo(l[1][0], l[1][1]); });
+      ctx.stroke();
+      ctx.beginPath();                                      /* lane dashes in perspective */
+      for(var u = .12; u < 1; u += .17){
+        var a = u * u, b = Math.min(1, (u + .07) * (u + .07));
+        ctx.moveTo(S.vx + (.52 * w - S.vx) * a, S.yh + (h - S.yh) * a);
+        ctx.lineTo(S.vx + (.52 * w - S.vx) * b, S.yh + (h - S.yh) * b);
+      }
+      ctx.stroke();
+
+      /* the object no class covers stays a hole in the map */
+      this.cow(ctx, S.cow, P.paper2, rgba(P.ink, .7));
+
+      if(sx > 0 && sx < w){
+        ctx.fillStyle = P.accent; ctx.fillRect(sx - 1, 0, 2, h);
+      }
+
+      var bp = seg(t, 3.1, 3.5);
+      if(bp > 0){
+        var C = S.cow, bx = C.x - 16 * C.s, by = C.y - 12 * C.s, bw = 37 * C.s, bh = 26 * C.s;
+        ctx.globalAlpha = fade * bp;
+        ctx.setLineDash([3, 3]); ctx.lineDashOffset = -t * 14;
+        ctx.strokeStyle = P.warn; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+        ctx.setLineDash([]);
+        var cap = 'cow on the road', n = Math.floor(cap.length * seg(t, 4, 5));
+        var word = n > 0 ? '“' + cap.slice(0, n) + (n < cap.length ? '' : '”') : 'unknown';
+        tag(ctx, word, bx, by - 3, P.warn, P.paper);
+        ctx.globalAlpha = 1;
+      }
+    }
+  };
+
+  /* ---------- statistical learning: a line and its uncertainty settle onto the data ---------- */
+  SCENES.fit = {
+    period: 7, still: 5.5,
+    init: function(w, h){
+      var R = rng(23), pts = [], n = 26, i;
+      for(i = 0; i < n; i++){
+        var x = .06 + .88 * (i + R() * .8) / n;
+        var noise = (R() + R() + R() - 1.5) * .16;
+        pts.push([x, .22 + .52 * x + noise]);
+      }
+      var mx = 0, my = 0;
+      pts.forEach(function(p){ mx += p[0]; my += p[1]; }); mx /= n; my /= n;
+      var sxy = 0, sxx = 0, syy = 0;
+      pts.forEach(function(p){ sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); syy += (p[1] - my) * (p[1] - my); });
+      var slope = sxy / sxx, icpt = my - slope * mx;
+      var r2 = sxy * sxy / (sxx * syy);
+      return {pts:pts, slope:slope, icpt:icpt, r2:r2, m:{l:16, r:12, t:20, b:16}};
+    },
+    draw: function(ctx, w, h, t, S){
+      var m = S.m, W = w - m.l - m.r, H = h - m.t - m.b;
+      var X = function(x){ return m.l + x * W; }, Y = function(y){ return h - m.b - y * H; };
+      var tau = seg(t, .5, 4.6), fade = 1 - seg(t, 6.2, 6.9);
+      var k = Math.exp(-3.4 * tau) * Math.cos(6 * tau);
+      var s = S.slope + (-.4 - S.slope) * k, b = S.icpt + (.72 - S.icpt) * k;
+
+      ctx.strokeStyle = rgba(P.ink, .3); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(m.l, m.t - 4); ctx.lineTo(m.l, h - m.b); ctx.lineTo(w - m.r + 4, h - m.b); ctx.stroke();
+
+      ctx.globalAlpha = fade;
+      /* the band narrows as the posterior tightens, wider at the ends as it should be */
+      var spread = .035 + .3 * Math.exp(-3 * tau);
+      ctx.beginPath();
+      var x, i;
+      for(i = 0; i <= 24; i++){ x = i / 24; ctx.lineTo(X(x), Y(s * x + b + spread * Math.sqrt(1 + 3 * (x - .5) * (x - .5)))); }
+      for(i = 24; i >= 0; i--){ x = i / 24; ctx.lineTo(X(x), Y(s * x + b - spread * Math.sqrt(1 + 3 * (x - .5) * (x - .5)))); }
+      ctx.closePath(); ctx.fillStyle = rgba(P.accent, .15); ctx.fill();
+
+      var rp = seg(t, 4.4, 5);
+      if(rp > 0){
+        ctx.strokeStyle = rgba(P.ink, .3 * rp); ctx.beginPath();
+        S.pts.forEach(function(p){ ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(p[0]), Y(s * p[0] + b)); });
+        ctx.stroke();
+      }
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(b)); ctx.lineTo(X(1), Y(s + b)); ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = P.ink2;
+      S.pts.forEach(function(p){ ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 2.3, 0, 7); ctx.fill(); });
+
+      ctx.globalAlpha = fade;
+      text(ctx, 'iter ' + Math.round(tau * 200), m.l + 6, 14, P.faint);
+      if(rp > 0){ ctx.globalAlpha = fade * rp; text(ctx, 'R² ' + S.r2.toFixed(2), w - m.r, 14, P.accent, 'right'); }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  /* ---------- the drone: reach the waypoint without entering a view cone ---------- */
+  SCENES.drone = {
+    period: 9, still: 4.4,
+    init: function(w, h){
+      var R = rng(11), hills = [[.22, .62, .3], [.62, .3, .34], [.86, .82, .22]], rings = [];
+      var m = Math.min(w, h);
+      hills.forEach(function(hl, j){
+        for(var i = 0; i < 4; i++){
+          var r = hl[2] * m * (.3 + .24 * i);
+          rings.push(blob(hl[0] * w, hl[1] * h, r * 1.25, r, j * 2.1 + i * .7 + R()));
+        }
+      });
+      return {
+        rings:rings,
+        obs:[{x:.3 * w, y:.18 * h, a:2.05, sw:.42, ph:0}, {x:.6 * w, y:.42 * h, a:-2.3, sw:.38, ph:2}],
+        reach:.42 * m,
+        path:[[.06 * w, .82 * h], [.45 * w, .99 * h], [1.02 * w, .8 * h], [.9 * w, .16 * h]],
+        rays:Array.apply(null, Array(12)).map(function(){ return R(); })
+      };
+    },
+    at: function(p, u){
+      var v = 1 - u;
+      return [v * v * v * p[0][0] + 3 * v * v * u * p[1][0] + 3 * v * u * u * p[2][0] + u * u * u * p[3][0],
+              v * v * v * p[0][1] + 3 * v * v * u * p[1][1] + 3 * v * u * u * p[2][1] + u * u * u * p[3][1]];
+    },
+    draw: function(ctx, w, h, t, S){
+      var self = this;
+      ctx.strokeStyle = rgba(P.ink, .14); ctx.lineWidth = 1;
+      S.rings.forEach(function(r){ shape(ctx, r); ctx.stroke(); });
+
+      /* observers sweep their cones back and forth */
+      S.obs.forEach(function(o){
+        var a = o.a + o.sw * Math.sin(t * 1.05 + o.ph), half = .36;
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.arc(o.x, o.y, S.reach, a - half, a + half); ctx.closePath();
+        ctx.fillStyle = rgba(P.warn, .13); ctx.fill();
+        ctx.strokeStyle = rgba(P.warn, .4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, 7); ctx.fillStyle = P.warn; ctx.fill();
+      });
+
+      var goal = S.path[3], u = inout(seg(t, .6, 7.2)), fade = 1 - seg(t, 8.4, 9);
+
+      /* waypoint, with a ring that pulses once the drone arrives */
+      ctx.strokeStyle = P.ink2; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(goal[0], goal[1], 6, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(goal[0] - 9, goal[1]); ctx.lineTo(goal[0] + 9, goal[1]); ctx.moveTo(goal[0], goal[1] - 9); ctx.lineTo(goal[0], goal[1] + 9); ctx.stroke();
+      var pp = seg(t, 7.2, 8.3);
+      if(pp > 0 && pp < 1){
+        ctx.strokeStyle = rgba(P.accent, 1 - pp); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(goal[0], goal[1], 6 + 14 * pp, 0, 7); ctx.stroke();
+      }
+
+      ctx.globalAlpha = fade;
+      /* the flown path */
+      ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(P.accent, .6); ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for(var i = 0; i <= 40; i++){
+        var q = self.at(S.path, u * i / 40);
+        if(i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      /* twelve LiDAR rays and the drone itself */
+      var d = self.at(S.path, u);
+      ctx.strokeStyle = rgba(P.accent, .38); ctx.lineWidth = .8; ctx.fillStyle = rgba(P.accent, .7);
+      S.rays.forEach(function(r, k){
+        var a = k / 12 * Math.PI * 2 + t * .4, len = 12 + 10 * (.5 + .5 * Math.sin(t * 1.7 + r * 9));
+        var ex = d[0] + Math.cos(a) * len, ey = d[1] + Math.sin(a) * len;
+        ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillRect(ex - .8, ey - .8, 1.6, 1.6);
+      });
+      ctx.fillStyle = P.accent;
+      [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]].forEach(function(o){
+        ctx.beginPath(); ctx.arc(d[0] + o[0], d[1] + o[1], 1.9, 0, 7); ctx.fill();
+      });
+      ctx.beginPath(); ctx.arc(d[0], d[1], 2.2, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  /* ---------- run them ---------- */
+  var items = cvs.map(function(c){
+    return {c:c, ctx:c.getContext('2d'), sc:SCENES[c.getAttribute('data-teaser')], vis:false, w:0, h:0, S:null};
+  }).filter(function(it){ return it.sc && it.ctx; });
+  if(!items.length) return;
+
+  function fit(it){
+    var r = it.c.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+    if(!w || !h) return false;
+    if(w !== it.w || h !== it.h){
+      it.w = w; it.h = h;
+      it.c.width = Math.round(w * DPR); it.c.height = Math.round(h * DPR);
+      it.S = it.sc.init(w, h);
+    }
+    return true;
+  }
+  function draw(it, t){
+    if(!fit(it)) return;
+    var ctx = it.ctx;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, it.w, it.h);
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    it.sc.draw(ctx, it.w, it.h, t, it.S);
+  }
+  function stills(){ items.forEach(function(it){ draw(it, it.sc.still); }); }
+
+  var t0 = performance.now(), raf = 0;
+  function frame(now){
+    raf = 0;
+    var any = false;
+    items.forEach(function(it){
+      if(!it.vis) return;
+      any = true;
+      draw(it, ((now - t0) / 1000) % it.sc.period);
+    });
+    if(any && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function kick(){ if(!raf && !still) raf = requestAnimationFrame(frame); }
+
+  readPalette();
+  if(still || !('IntersectionObserver' in window)){
+    stills();
+    addEventListener('resize', stills);
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        items.forEach(function(it){ if(it.c === e.target) it.vis = e.isIntersecting; });
+      });
+      kick();
+    }, {rootMargin:'80px 0px'});
+    items.forEach(function(it){ io.observe(it.c); });
+    document.addEventListener('visibilitychange', kick);
+  }
+
+  /* a theme change swaps the colours; cached images are rebuilt on the next draw */
+  function retheme(){
+    readPalette();
+    items.forEach(function(it){ it.w = 0; });
+    if(still || !('IntersectionObserver' in window)) stills();
+  }
+  new MutationObserver(retheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+})();
+
 </script>
 
 <script type="module">

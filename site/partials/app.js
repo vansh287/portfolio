@@ -34,7 +34,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   });
 })();
 
-/* ---------- menu ---------- */
+/* ---------- phone menu ---------- */
 (function(){
   var btn = document.getElementById('menubtn'),
       menu = document.getElementById('menu'),
@@ -55,6 +55,8 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true'){ setOpen(false); btn.focus(); }
   });
+  /* the desktop bar replaces the menu; never leave it open across a resize */
+  matchMedia('(min-width:1000px)').addEventListener('change', function(e){ if(e.matches) setOpen(false); });
 
   /* keep focus inside the panel while it is open */
   menu.addEventListener('keydown', function(e){
@@ -65,21 +67,120 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     if(e.shiftKey && document.activeElement === first){ e.preventDefault(); btn.focus(); }
     else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); btn.focus(); }
   });
+})();
 
-  /* mark the section you are currently in */
-  var links = Array.prototype.slice.call(menu.querySelectorAll('a[href^="#"]'));
-  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
-  var ticking = false;
-  function spy(){
-    ticking = false;
-    var line = scrollY + innerHeight * 0.32, cur = -1;
-    targets.forEach(function(t, i){ if(t && t.offsetTop <= line) cur = i; });
-    links.forEach(function(a, i){ a.classList.toggle('here', i === cur); });
+/* ---------- scroll: progress line, bar state, current section ---------- */
+(function(){
+  var top = document.getElementById('top'),
+      bar = document.getElementById('progress'),
+      nav = document.getElementById('topnav'),
+      ink = nav ? nav.querySelector('.ink') : null,
+      h1 = document.querySelector('#intro h1');
+
+  function group(sel){
+    var links = Array.prototype.slice.call(document.querySelectorAll(sel));
+    return links.map(function(a){ return {a:a, t:document.querySelector(a.getAttribute('href'))}; })
+                .filter(function(x){ return x.t; });
   }
-  addEventListener('scroll', function(){
-    if(!ticking){ ticking = true; requestAnimationFrame(spy); }
-  }, {passive:true});
-  spy();
+  var menuLinks = group('#menu a[href^="#"]'),
+      navLinks = group('#topnav a[href^="#"]');
+
+  function current(list){
+    var line = scrollY + innerHeight * 0.32, cur = null;
+    list.forEach(function(x){ if(x.t.getBoundingClientRect().top + scrollY <= line) cur = x; });
+    /* the last section is short: count it as reached once the page bottoms out */
+    if(innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && list.length) cur = list[list.length - 1];
+    return cur;
+  }
+  function moveInk(a){
+    if(!ink) return;
+    if(!a){ nav.classList.remove('on'); return; }
+    nav.style.setProperty('--x', a.offsetLeft + 13 + 'px');
+    nav.style.setProperty('--w', a.offsetWidth - 26 + 'px');
+    nav.classList.add('on');
+  }
+
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
+    top.classList.toggle('scrolled', scrollY > 8);
+    if(h1) top.classList.toggle('past', h1.getBoundingClientRect().bottom < 40);
+
+    var m = current(menuLinks);
+    menuLinks.forEach(function(x){ x.a.classList.toggle('here', x === m); });
+    /* the bar lists fewer sections than the menu: mark one only when you are really in it */
+    var n = null;
+    navLinks.forEach(function(x){ if(m && x.t === m.t) n = x; });
+    navLinks.forEach(function(x){ x.a.classList.toggle('here', x === n); });
+    moveInk(n ? n.a : null);
+  }
+  function ask(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', ask, {passive:true});
+  addEventListener('resize', ask);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
+  update();
+})();
+
+/* ---------- portrait: the detector pass, once on load and again on hover ---------- */
+(function(){
+  var p = document.getElementById('portrait');
+  if(!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var busy = false;
+  function run(){
+    if(busy) return;
+    busy = true;
+    p.classList.remove('run');
+    void p.offsetWidth;            /* restart the keyframes */
+    p.classList.add('run');
+    setTimeout(function(){ busy = false; }, 2600);
+  }
+  run();
+  p.addEventListener('mouseenter', run);
+})();
+
+/* ---------- publication: fold the long summary, copy the BibTeX ---------- */
+(function(){
+  var btn = document.querySelector('.morebtn');
+  if(btn){
+    var box = document.getElementById(btn.getAttribute('aria-controls')),
+        lbl = btn.querySelector('span');
+    box.inert = true;
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      box.classList.toggle('open', open);
+      box.inert = !open;
+      lbl.textContent = open ? 'Show less' : 'Read the full summary';
+    });
+  }
+
+  var bib = document.getElementById('bibbtn'),
+      status = document.getElementById('bibstatus');
+  if(!bib) return;
+  function copied(ok){
+    bib.textContent = ok ? 'Copied' : 'Copy failed';
+    bib.classList.toggle('done', ok);
+    status.textContent = ok ? 'BibTeX copied to the clipboard.' : 'Could not copy. Select the citation in the paper PDF instead.';
+    setTimeout(function(){ bib.textContent = 'Copy BibTeX'; bib.classList.remove('done'); }, 2000);
+  }
+  function fallback(text){
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(t);
+    copied(ok);
+  }
+  bib.addEventListener('click', function(){
+    var text = bib.getAttribute('data-bib');
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ copied(true); }, function(){ fallback(text); });
+    } else fallback(text);
+  });
 })();
 
 /* ---------- map: read out the place under the cursor ---------- */
